@@ -45,10 +45,11 @@ tasks:
       - .venv/bin/python -m pip install -r labs/requirements.txt -r figures/requirements.txt
 
   dev:
-    desc: 启动 Astro 开发服务器（PORT=4321）
+    desc: 启动 Astro 开发服务器（PORT=4321；先自动停掉旧的 dev 服务器）
     aliases: [serve, start]
     dir: web
     cmds:
+      - pnpm exec astro dev stop
       - pnpm dev --port {{.PORT}}
 
   sync:
@@ -66,9 +67,10 @@ tasks:
       - pnpm build
 
   preview:
-    desc: 预览构建产物（先 task build）
+    desc: 预览构建产物（先 task build；先自动停掉旧的 preview 服务器）
     dir: web
     cmds:
+      - pnpm exec astro preview stop
       - pnpm preview --port {{.PORT}}
 
   build:pages:
