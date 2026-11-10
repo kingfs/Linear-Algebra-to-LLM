@@ -17,7 +17,7 @@
 
 - 阅读：103 篇概念页，带目录、上下篇、KaTeX 公式、Mermaid 图、Python 生成的 SVG 图，以及可跳转的「参考文献与致谢」。
 - 练习：452 道单选/多选/判断/数值题，即时判分、解析回链原文、错题本。
-- 复习：「一页速记」自动转成 584 张知识卡，按间隔重复排期。
+- 复习：「一页速记」自动转成 596 张知识卡，按间隔重复排期。
 - 进度：阅读、正确率、薄弱概念、到期卡片，全部存在本机 IndexedDB，无需登录。
 
 ```bash
@@ -174,12 +174,12 @@ flowchart LR
 
 ## 当前进度
 
-课程已完整建成：15 个模块、103 篇概念文档、15 组习题、13 个 lab。全仓通过：
+课程已完整建成：15 个模块、103 篇概念文档、15 组习题、14 个 lab。全仓通过：
 
 ```bash
 python3 scripts/check.py        # 103 篇概念文档：0 error / 0 warning
-python3 scripts/check_refs.py    # 345 条文献与页内锚点：0 error
-python3 scripts/check_links.py  # 168 个 Markdown：0 断链
+python3 scripts/check_refs.py    # 351 条文献与页内锚点：0 error
+python3 scripts/check_links.py  # 171 个 Markdown：0 断链
 ```
 
 逐模块状态与变更记录见 [`PROGRESS.md`](PROGRESS.md)。

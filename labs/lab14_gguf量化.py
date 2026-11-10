@@ -7,7 +7,8 @@
 2. K-quants 的 6-bit 归一化：解码端只乘整数，/63 已折进 d/dmin；
 3. 块内异质性下子块修正为什么能减小误差；
 4. 各格式的块级 bpw 自算；
-5. imatrix 加权误差与三值 base-3 打包。
+5. 总结与思考题（非断言）；
+6. imatrix 加权使选码翻转、三值 base-3 打包（13.8）。
 
 运行：python3 labs/lab14_gguf量化.py
 （仅标准库，无需 numpy。）
@@ -178,7 +179,7 @@ check("Q6_K ≈ 6.5625", abs(210 * 8 / 256 - 6.5625) < 1e-9)
 section("5. 总结")
 print("1) Q4_0: y=d*(q-8)，低半字节是前 16 个、高半字节是后 16 个。")
 print("2) Q4_K: y=d*sc*q-dmin*m，6-bit 只乘不除（/63 已折进 d）。")
-print("3) 子块修正治的是尺度失配：异质块里单尺子误差大一个量级。")
+print("3) 子块修正把异质半块 RMSE 压到约 1/10（0.0104 -> 0.0010）；整体 RMSE 仅降约 20%（收益集中在分布异质的子块）。")
 print("\n思考题：把 y[0] 的 nibble 改成 15，结果变成多少？这对应为什么误差？")
 
 
@@ -188,14 +189,25 @@ section("6. 加权误差与三值打包（13.8）")
 def weighted_rmse(a, b, alphas):
     return math.sqrt(sum(al * (x - y) ** 2 for x, y, al in zip(a, b, alphas)) / sum(alphas))
 
-w = [2.0, 0.1, -0.05, 0.02]
-alphas = [4.0, 0.5, 0.5, 0.5]
-w_hat = [1.9, 0.0, 0.0, 0.0]
-print(f"  加权 RMSE = {weighted_rmse(w, w_hat, alphas):.4f}")
-print(f"  均匀 RMSE = {math.sqrt(sum((x - y) ** 2 for x, y in zip(w, w_hat)) / len(w)):.4f}")
-check("加权误差可算", weighted_rmse(w, w_hat, alphas) > 0)
+def weighted_argmin(w, cands, alphas):
+    costs = [sum(a * (x - y) ** 2 for x, y, a in zip(w, c, alphas)) for c in cands]
+    return min(range(len(cands)), key=lambda k: costs[k])
+
+# 两个候选码：A 牺牲第 1 维（第 2 维零误差），B 牺牲第 2 维（第 1 维零误差）
+w = [2.0, 0.5]
+cands = [[1.6, 0.5], [2.0, 0.1]]
+pick_strong_first = weighted_argmin(w, cands, [4.0, 1.0])   # 看重第 1 维 → 保 B
+pick_strong_second = weighted_argmin(w, cands, [1.0, 4.0])  # 看重第 2 维 → 保 A
+print(f"  均匀 MSE：A/B 成本同为 0.16（平局）；权重 [4,1] 选 {'A' if pick_strong_first == 0 else 'B'}，权重 [1,4] 选 {'A' if pick_strong_second == 0 else 'B'}")
+check("加权使 argmin 翻转（强通道被保住）", pick_strong_first == 1 and pick_strong_second == 0)
+# 一份均匀 RMSE 的参照打印
+w2 = [2.0, 0.1, -0.05, 0.02]
+w2_hat = [1.9, 0.0, 0.0, 0.0]
+alphas2 = [4.0, 0.5, 0.5, 0.5]
+print(f"  加权 RMSE = {weighted_rmse(w2, w2_hat, alphas2):.4f}")
+print(f"  均匀 RMSE = {math.sqrt(sum((x - y) ** 2 for x, y in zip(w2, w2_hat)) / len(w2)):.4f}")
 # 三值 base-3：5 trit 打包进 1 字节（3^5=243<256）
-trits = [2, 0, 1, 1, 0]  # 2=+d, 0=0, 1=-d 的一种映射
+trits = [2, 0, 1, 1, 0]  # trit 0/1/2 ↔ −d/0/+d，与主线 dequantize_row_tq1_0 的 xi−1 一致
 n_val = sum(t * (3 ** (4 - i)) for i, t in enumerate(trits))
 print(f"  trit {trits} -> N={n_val}（<256，打包 1 字节）")
 check("5 trit 打包", n_val == 174 and n_val < 256)

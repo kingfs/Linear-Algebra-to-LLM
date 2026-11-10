@@ -55,7 +55,7 @@ llama.cpp、Ollama、vLLM、SGLang、TensorRT-LLM、Strata、NInfer、MLX、MLC�
 | 6 | [13.6 诊断实验](06-诊断实验.md) | 50 min | 诊断复读/OOM/吞吐/质量回退 |
 | 7 | [13.7 块与超级块量化](07-块与超级块量化.md) | 50 min | 手算 Q4_K 反量化，解剖 Q4_K_M 分层 |
 | 8 | [13.8 码本与三值](08-码本与三值.md) | 50 min | 说清 IQ 查表与三值阈值，区分 UD 策略 |
-| 8 | 本手册 §3–§11 | 60 min | 说出六个族系的差别，做一次选型 |
+| 9 | 本手册 §3–§11 | 60 min | 说出六个族系的差别，做一次选型 |
 
 13.1–13.8 的习题见 [m13-习题](../exercises/m13-习题.md)，题库见 [quizbank/m13.yaml](https://github.com/kingfs/Linear-Algebra-to-LLM/blob/main/quizbank/m13.yaml)，实验见 [lab13 推理账本](../labs/lab13_推理账本.py)（KV 显存、算术强度、TPOT、量化上界、MoE 带宽）与 [lab14 GGUF 量化](../labs/lab14_gguf量化.py)（Q4_0/Q4_K 字节解码、异质性、加权与三值打包）。
 
