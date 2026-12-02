@@ -2,7 +2,7 @@
 
 > Agent 工作流：从这里挑任务 → 完成后更新状态 → 提交。
 > 状态：`未开始` / `草稿` / `完成`。
-> 最近更新：2026-11-13
+> 最近更新：2026-12-02
 
 ## 模块状态
 
@@ -146,3 +146,4 @@ cd web && pnpm build && pnpm links && node scripts/e2e.mjs   # 0 断链 / 13 che
 | 2026-11-09 | 量化补强（P1）：13.8 码本与三值、13.3 注册六步、13.6 验证三层、双 SVG 与 bpw/码本速查扩展，449→452 题（103 篇/191 页） | 本系列 feat(m13) |
 | 2026-11-10 | 量化复核修复（P0–P2）：13.8 Hadamard 折叠仅属 PTQ1_0 fork（主线 TQ/STQ 无此要求，推理必须过 P→s→H）、TQ1_0 修正 qs 5 trit/qh 4 trit 布局与「三分之一体积」；Q4_K_M 构成补全（融合 QKV→Q5_K、attn_v/ffn_down 按 use_more_bits→Q6_K、norm 保留 F32、嵌入默认 Q4_K），FFN down 机制改按源码表述；07 修正 K-quants 泛化（Q2/Q3/Q6 为 16×16）、Q2_K 4-bit vs Q3_K 6-bit、scales[12] 推导、SIMD 并行句删除、金字塔改口径；02/03 统一 type_traits/六步口径；cheatsheet IQ2_XXS 索引 8-bit、imatrix 公式改 w；quizbank「三者→二者」；lab14 docstring/实测口径/加权 argmin 翻转断言；README/PROGRESS 统计同步（103 篇/171 Markdown/351 文献/596 知识卡/449→452）；m13-答案补 13.7/13.8；M13 README 表格序号去重 | 本系列 fix(content) |
 | 2026-11-13 | 评测读表方法论补强（v1.11.0）：从 Inkling 2 Small 模型卡反推——14.2 补净分三分量（准确率/尝试率/幻觉率）、14.6 补成对报数与工具依赖度/预处理脚注、14.7 补量纲表与「行名即配置」、13.2 补原生 FP4 训练与显存取舍；全部数字标注为读表演示口径 | 本系列 feat(m14) |
+| 2026-12-02 | 评测索引补全（v1.12.0）：M14 版本谱系总表按七组重排，补入 FrontierSWE、Terminal-Bench Science、FrontierML、PMPP-Hard、GDPval/GDPval-AA、Briefcase-AA、AutomationBench-AA、JobBench、EnterpriseOps-Gym、FMR-Bench、FrontierMath、NIAH、MRCR、HarmBench、HoneyBench、DesignArena、BBH/DROP、C-Eval/CMMLU；新增「用 Ergo 卡读表」实例；修正 14.7 PMPP-Hard 方向（AUC 越大越好）；14.3 补 FrontierSWE 的 20 小时协议 | 本系列 feat(m14) |
