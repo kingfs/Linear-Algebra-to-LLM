@@ -37,7 +37,7 @@
 | 错题本 | 完成 | 按最近一次作答聚合，可整组/单题重做 |
 | 学习进度 | 完成 | 阅读、正确率、薄弱概念、到期卡片；IndexedDB 本地保存 |
 | 生成图 | 完成 | 64 张图（Matplotlib SVG + Mermaid）；M14 新增评测家族时间线、pass@k/pass^k 两张，构图见 `figures/manifest.yaml` |
-| 图解课堂 | 完成（22 节 / 103 点分析 / 覆盖 15 模块） | Paper 风格整体 UI；`/atlas/` 知识图谱与 103 个知识点母题分析；15 类可复用场景、22 节 6 步图解课；sceneCopy/sceneConfig；本地进度与检查题；e2e 17 项 |
+| 图解课堂（第一版） | 完成（22 节 / 103 点分析 / 覆盖 15 模块） | Paper 风格整体 UI；`/atlas/` 知识图谱与 103 个知识点母题分析；15 类可复用场景、22 节 6 步图解课；sceneCopy/sceneConfig；本地进度与检查题；e2e 17 项；适切性盘点见 `atlas/suitability-audit.md`（另有 39 个优先候选未做） |
 | 质量门禁 | 完成 | `pnpm build`（214 页）、`pnpm check`、`check-quiz.mjs`、`check-site-links.mjs`、`check-render.mjs`、17 项 Playwright E2E |
 | 子路径部署 | 完成 | `BASE_PATH=/Linear-Algebra-to-LLM/` 构建验证；tag 触发 GitHub Pages workflow |
 

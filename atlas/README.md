@@ -1,6 +1,7 @@
 # 图解课堂（Teaching Atlas）
 
 > 这是把 `teaching-atlas` skill 用在「从线性代数到大模型」上的试点：先分析全部知识点，再把教学 UI 往 **Paper（Well-Kept Secrets 气质）** 方向整体调整，当前上线 **22 节**可逐步推进的图版课、**15 类**可复用场景，覆盖全部 15 个模块。
+> 全量适切性盘点与“哪些适合但未做 / 哪些不建议硬做”见 `suitability-audit.md`。
 > 源文件只在这里维护：`atlas/lessons.yaml` 与 `atlas/scenes.json`；`web/src/data/atlas.json`、`knowledge-map.json` 是同步生成物，不入库。
 
 ## 1. 为什么选 Paper 风格
