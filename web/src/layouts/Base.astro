@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/atlas.css";
 import "katex/dist/katex.min.css";
 import nav from "../data/nav.json";
 import { BASE, withBase } from "../lib/base";
@@ -53,6 +54,7 @@ const modules = nav as any[];
 
         <nav class="side-links">
           <a class:list={["side-link", { active: path === "/" }]} href={withBase("/")}>⌂ 首页</a>
+          <a class:list={["side-link", { active: path.startsWith("/atlas") }]} href={withBase("/atlas/")}>✦ 图解课堂</a>
           <a class:list={["side-link", { active: path.startsWith("/practice") }]} href={withBase("/practice/")}>✎ 练习场</a>
           <a class:list={["side-link", { active: path.startsWith("/review") }]} href={withBase("/review/")}>◈ 知识卡</a>
           <a class:list={["side-link", { active: path.startsWith("/wrong") }]} href={withBase("/wrong/")}>✗ 错题本</a>

@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- **Astro 7**：静态生成 175 个页面，正文默认零 JS。
+- **Astro 7**：静态生成 195 个页面，正文默认零 JS。
 - **React islands**：只有题目、卡片、进度这些交互组件按需 hydrate。
 - **KaTeX + remark-math**：构建时渲染数学公式。
 - **Mermaid**：把 Markdown 里的流程图转成 SVG。
@@ -44,8 +44,8 @@ pnpm preview    # 预览 dist
 | `pnpm dev` | sync + Astro 开发服务器 |
 | `pnpm build` | sync + 静态构建 |
 | `pnpm check` | sync + `astro check`（TypeScript/Astro 类型检查） |
-| `node scripts/e2e.mjs` | 用本机 Chrome 跑 13 项端到端检查 |
-| `pnpm links` | 检查构建后 175 页的站内链接与锚点 |
+| `node scripts/e2e.mjs` | 用本机 Chrome 跑 15 项端到端检查 |
+| `pnpm links` | 检查构建后站内链接与锚点 |
 | `node scripts/check-quiz.mjs` | 校验题库字段、概念 id、source 与锚点 |
 
 ## 内容管线
@@ -58,8 +58,12 @@ pnpm preview    # 预览 dist
         ├─→ src/data/search.json         搜索索引
         ├─→ src/data/quizbank.json       按概念聚合题目
         ├─→ src/data/cards.json          从「一页速记」抽出的知识卡
+        ├─→ src/data/knowledge-map.json  103 个知识点的视觉母题分析与图表/题库统计
+        ├─→ src/data/atlas.json          图解课堂试点课（由 ../atlas/lessons.yaml 校验生成）
         └─→ public/search.json           浏览器搜索用
 ```
+
+图解课堂的源数据在仓库根目录 `atlas/README.md`（`../atlas/`）：`scenes.json` 声明每个场景的 focus 序列，`lessons.yaml` 写课与检查题；`sync-content.mjs` 校验 source、scene、focus 顺序和检查题，失败会让同步退出。不要手改 `src/data/atlas.json` 或 `knowledge-map.json`。
 
 **不要手改以下生成目录**：
 
@@ -86,6 +90,8 @@ pnpm preview    # 预览 dist
 | 路由 | 说明 |
 |---|---|
 | `/` | 首页、路线、模块入口 |
+| `/atlas/` | 图解课堂：3 节试点课 + 103 个知识点的视觉母题图谱 |
+| `/atlas/<id>/` | 图解课：6 步图版、观察点、检查题与本地进度 |
 | `/learn/m01/dot-product/` | 概念页：正文、图、目录、随堂测、上下篇 |
 | `/modules/m01/` | 模块导览 |
 | `/practice/` | 练习场，按模块组卷 |

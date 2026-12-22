@@ -18,7 +18,8 @@
 - 阅读：103 篇概念页，带目录、上下篇、KaTeX 公式、Mermaid 图、Python 生成的 SVG 图，以及可跳转的「参考文献与致谢」。
 - 练习：452 道单选/多选/判断/数值题，即时判分、解析回链原文、错题本。
 - 复习：「一页速记」自动转成 596 张知识卡，按间隔重复排期。
-- 进度：阅读、正确率、薄弱概念、到期卡片，全部存在本机 IndexedDB，无需登录。
+- 图解课堂：把 103 个知识点按视觉母题做了分析（`/atlas/`），先上线 3 节 6 步图版课：点积、SVD 的几何、Attention QKV；教学界面整体换成 Paper 风格（暖纸 / 墨线 / 绿-锈橙 / 图版舞台）。
+- 进度：阅读、答题、知识卡与图解步骤，全部存在本机 IndexedDB，无需登录。
 
 ```bash
 cd web
@@ -27,7 +28,7 @@ pnpm dev --port 4321
 # 打开 http://127.0.0.1:4321/
 ```
 
-详细说明见 [`web/README.md`](web/README.md)，题库规范见 [`quizbank/README.md`](quizbank/README.md)，图脚本见 `figures/`，入口是 `figures/manifest.yaml`。
+详细说明见 [`web/README.md`](web/README.md)，题库规范见 [`quizbank/README.md`](quizbank/README.md)，图解课堂的数据与试点说明见 `atlas/README.md`，图脚本见 `figures/`，入口是 `figures/manifest.yaml`。
 
 ---
 
@@ -41,7 +42,7 @@ task setup       # 安装 Web 与 Python 依赖
 task dev         # 启动 http://127.0.0.1:4321/
 task check       # 概念结构 / 文献 / 阅读时间 / 全仓链接
 task check:web   # 构建后查站内链接、锚点与渲染
-task e2e         # 13 项浏览器检查
+task e2e         # 15 项浏览器检查
 ```
 
 完整命令、变量与排错见 [`docs/本地开发.md`](docs/本地开发.md)。
@@ -158,6 +159,7 @@ flowchart LR
 ├── exercises/         # 每模块习题 + 答案
 ├── labs/              # NumPy 实验
 ├── cheatsheets/       # 速查卡
+├── atlas/             # 图解课堂试点：场景声明、课程 YAML 与试点说明
 └── scripts/check.py   # 质量门禁；check_refs.py 核对文献与锚点
 ```
 

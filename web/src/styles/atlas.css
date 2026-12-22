@@ -1,0 +1,365 @@
+/* 图解课堂（Teaching Atlas）——Paper 风格的图版舞台、课程页与知识图谱 */
+
+.atlas-hero {
+  padding-top: 18px;
+  border-bottom: 1px dashed var(--line);
+  margin-bottom: 8px;
+}
+.atlas-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 10px 0 14px;
+}
+.atlas-hero .lead { max-width: 720px; }
+.atlas-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 26px 0 22px; }
+.atlas-panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.atlas-motifs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+.atlas-motif {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+.atlas-motif-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.atlas-motif-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--signal-ink, var(--signal)); font-weight: 700; }
+.atlas-motif-count { font-family: var(--font-serif); font-size: 26px; line-height: 1; }
+.atlas-motif p { margin: 0; font-size: 12.5px; color: var(--ink-faint); line-height: 1.55; }
+.atlas-motif-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+.atlas-note-inline { color: var(--ink-faint); font-size: 12.5px; margin: 8px 0 0; }
+.atlas-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition: transform .18s var(--ease-out, ease), box-shadow .18s ease, border-color .18s ease;
+}
+.lesson-card:hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-pop);
+  text-decoration: none;
+}
+.lesson-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background:
+    radial-gradient(var(--dot) 0.7px, transparent 0.8px) 0 0 / 16px 16px,
+    var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.lesson-cover img { width: 86%; height: 86%; object-fit: contain; display: block; }
+.lesson-cover__fig {
+  position: absolute; left: 12px; top: 10px;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em;
+  color: var(--ink-soft); background: var(--bg-elev); border: 1px solid var(--line);
+  border-radius: 5px; padding: 2px 6px;
+}
+.lesson-card-body { padding: 14px 16px 16px; display: grid; gap: 7px; }
+.lesson-card-body h3 { margin: 0; font-family: var(--font-serif); font-size: 19px; line-height: 1.35; }
+.lesson-card-body p { margin: 0; color: var(--ink-faint); font-size: 12.8px; line-height: 1.6; }
+.lesson-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-faint); }
+.lesson-card-cta { color: var(--accent-ink, var(--accent)); font-weight: 700; font-size: 12.5px; }
+
+/* 知识图谱 */
+.km-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+.km-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-faint); }
+.km-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.km-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cat, var(--accent)); display: inline-block; }
+.km-module {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-elev);
+  margin: 10px 0;
+  overflow: hidden;
+}
+.km-module > summary {
+  cursor: pointer; list-style: none;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 12.5px; color: var(--ink);
+}
+.km-module > summary::-webkit-details-marker { display: none; }
+.km-module > summary::before { content: "▸"; color: var(--signal); font-size: 11px; }
+.km-module[open] > summary::before { content: "▾"; }
+.km-module > summary .km-sum-title { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
+.km-sum-meta { margin-left: auto; color: var(--ink-faint); font-family: var(--font-mono); font-size: 10.5px; }
+.km-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 8px; padding: 4px 12px 14px; }
+.km-concept {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 8px;
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+  background: var(--bg); color: var(--ink);
+  border-left: 3px solid var(--cat, var(--line-strong));
+}
+.km-concept:hover { border-color: var(--line-strong); border-left-color: var(--cat, var(--line-strong)); text-decoration: none; background: var(--bg-soft); }
+.km-concept .km-id { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.km-concept .km-title { font-size: 13px; font-weight: 600; line-height: 1.4; grid-column: 1 / -1; }
+.km-concept .km-meta { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.km-concept .km-tag { border: 1px solid var(--line); border-radius: 99px; padding: 0 5px; }
+.km-concept .km-tag--atlas { background: var(--signal-soft); border-color: transparent; color: var(--signal-strong, var(--signal)); font-weight: 700; }
+
+/* 图解课详情 */
+.atlas-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr);
+  gap: 26px;
+  align-items: start;
+}
+.atlas-stage { position: sticky; top: 84px; display: grid; gap: 12px; min-width: 0; }
+.atlas-stage-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.atlas-stage-top .qcount { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.atlas-controls { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.atlas-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.atlas-dot {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: var(--bg-elev); color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px;
+  cursor: pointer;
+}
+.atlas-dot:hover { border-color: var(--ink); color: var(--ink); }
+.atlas-dot.done { background: var(--signal-soft); border-color: var(--signal); color: var(--signal-strong, var(--signal)); }
+.atlas-dot.active { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }
+.atlas-dot:focus-visible, .atlas-option:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.atlas-narrative {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.atlas-eyebrow {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--signal-strong, var(--signal)); font-weight: 700;
+}
+.atlas-narrative h2 { font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; margin: 6px 0 10px; }
+.atlas-narrative > p { font-size: 15px; line-height: 1.85; color: var(--ink-soft); margin: 9px 0; }
+.atlas-note {
+  margin: 16px 0 0; padding: 10px 12px; border-left: 3px solid var(--signal);
+  background: var(--signal-soft); border-radius: 0 9px 9px 0;
+}
+.atlas-note-kicker { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; color: var(--signal-strong, var(--signal)); font-weight: 700; }
+.atlas-note p { margin: 4px 0 0; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+.atlas-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.atlas-check { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line-strong); }
+.atlas-check-head .eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-strong, var(--signal)); font-weight: 700; }
+.atlas-check-head h3 { margin: 4px 0 8px; font-family: var(--font-serif); font-size: 20px; }
+.atlas-check-prompt { font-size: 14.5px; line-height: 1.75; margin: 0 0 10px; }
+.atlas-options { display: grid; gap: 7px; }
+.atlas-option {
+  display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left;
+  border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1.6; cursor: pointer;
+}
+.atlas-option:hover:not(:disabled) { border-color: var(--line-strong); background: var(--bg-soft); }
+.atlas-option:disabled { cursor: default; }
+.atlas-option-key {
+  flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink-soft);
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; margin-top: 1px;
+}
+.atlas-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+.atlas-option.selected .atlas-option-key { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.atlas-option.correct { border-color: var(--green); background: var(--green-soft); }
+.atlas-option.correct .atlas-option-key { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.atlas-option.wrong { border-color: var(--red); background: var(--red-soft); }
+.atlas-option.wrong .atlas-option-key { background: var(--red); border-color: var(--red); color: var(--on-accent); }
+.atlas-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13px; line-height: 1.65; }
+.atlas-feedback.bad { background: var(--red-soft); }
+.atlas-feedback p { margin: 4px 0 0; }
+.atlas-success { background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line)); border-radius: 9px; padding: 12px 14px; font-size: 13.5px; line-height: 1.7; }
+.atlas-success p { margin: 4px 0 0; }
+.atlas-check-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Scene 基础 */
+.scene {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--surface), var(--surface-2));
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+}
+.scene::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 0.8px, transparent 0.9px);
+  background-size: 18px 18px;
+  opacity: .45;
+}
+.scene__svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+.scene__foot {
+  position: relative; z-index: 1; margin: 0; padding: 0 14px 11px;
+  color: var(--ink-faint); font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em;
+}
+.scene--vectors .scene-svg text,
+.scene--transform .scene-svg text,
+.scene--attention .scene-svg text { font-family: var(--font-body); }
+.scene .scene-mono { font-family: var(--font-mono); font-size: 12px; fill: var(--ink-soft); }
+.scene .scene-muted { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-faint); }
+.scene .scene-axis { stroke: var(--line-strong); stroke-width: 1.2; }
+.scene .scene-grid line { stroke: var(--line); stroke-width: 1; }
+.scene .scene-label { font-family: var(--font-mono); font-weight: 700; font-size: 16px; fill: var(--ink); }
+.scene .scene-label--accent { fill: var(--accent-ink, var(--accent)); }
+.scene .scene-label--signal { fill: var(--signal-strong, var(--signal)); }
+.scene-callout-bg { fill: var(--bg-elev); stroke: var(--line); stroke-width: 1; }
+.scene .scene-callout-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; fill: var(--signal-strong, var(--signal)); }
+.scene .scene-callout-text { font-size: 14px; fill: var(--ink); }
+.scene__foot { text-align: left; }
+
+/* 向量场景 */
+.scene--vectors .vec-arrow { stroke-width: 3; stroke-linecap: round; }
+.scene--vectors .vec-u { stroke: var(--accent); }
+.scene--vectors .vec-v { stroke: var(--ink); }
+.scene--vectors .vec-angle { fill: none; stroke: var(--ink-faint); stroke-width: 1.5; }
+.scene--vectors .vec-angle--neg { stroke: var(--signal); }
+.scene--vectors .vec-shadow,
+.scene--vectors .vec-neg,
+.scene--vectors .vec-scale,
+.scene--vectors .vec-unit,
+.scene--vectors .vec-attn { opacity: 0; transition: opacity .32s ease; }
+.scene--vectors.is-shadow .vec-shadow,
+.scene--vectors.is-sign .vec-neg,
+.scene--vectors.is-scale .vec-scale,
+.scene--vectors.is-cosine .vec-unit,
+.scene--vectors.is-attention .vec-attn { opacity: 1; }
+.scene--vectors .vec-drop { stroke: var(--ink-faint); stroke-width: 1.4; stroke-dasharray: 4 5; }
+.scene--vectors .vec-proj { stroke: var(--signal); stroke-width: 4; }
+.scene--vectors .vec-point { fill: var(--signal); }
+.scene--vectors .vec-tag-bg { fill: var(--bg-elev); stroke: var(--line); }
+.scene--vectors .vec-tag-text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
+.scene--vectors .vec-u2 { stroke: var(--signal); }
+.scene--vectors .vec-u-scaled { stroke: var(--signal); stroke-width: 2.6; stroke-dasharray: 7 5; }
+.scene--vectors .vec-circle { fill: none; stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 5 6; }
+.scene--vectors .vec-u-norm { stroke: var(--accent); }
+.scene--vectors .vec-v-norm { stroke: var(--ink); }
+.scene--vectors .vec-panel { fill: var(--bg-elev); stroke: var(--line); }
+.scene--vectors .vec-panel-title { font-weight: 700; fill: var(--ink); font-family: var(--font-mono); }
+.scene--vectors .vec-bar-label { fill: var(--ink-faint); font-family: var(--font-mono); font-size: 10.5px; }
+.scene--vectors .vec-bar-track { fill: var(--bg-soft); }
+.scene--vectors .vec-bar-fill { fill: var(--accent); }
+.scene--vectors .vec-bar-fill--hot { fill: var(--signal); }
+.scene--vectors .vec-panel-note { fill: var(--ink-faint); font-family: var(--font-mono); font-size: 10.5px; }
+
+/* SVD / 变换场景 */
+.scene--transform .tf-grid-line { stroke: var(--line); stroke-width: 1; }
+.scene--transform .tf-circle { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.scene--transform .tf-v-axes,
+.scene--transform .tf-stretch,
+.scene--transform .tf-ellipse-final,
+.scene--transform .tf-rank1,
+.scene--transform .tf-lora { opacity: 0; transition: opacity .32s ease; }
+.scene--transform.is-rotate .tf-v-axes { opacity: 1; }
+.scene--transform.is-stretch .tf-v-axes { opacity: .5; }
+.scene--transform.is-stretch .tf-stretch { opacity: 1; }
+.scene--transform.is-ellipse .tf-ellipse-final { opacity: 1; }
+.scene--transform.is-rank1 .tf-ellipse-final { opacity: .16; }
+.scene--transform.is-rank1 .tf-rank1 { opacity: 1; }
+.scene--transform.is-lora .tf-ellipse-final { opacity: .2; }
+.scene--transform.is-lora .tf-lora { opacity: 1; }
+.scene--transform .tf-ellipse { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 2.4; }
+.scene--transform .tf-ellipse--final { stroke: var(--signal); fill: color-mix(in srgb, var(--signal) 10%, transparent); }
+.scene--transform .tf-sigma { stroke: var(--accent); stroke-width: 3; }
+.scene--transform .tf-u-axis { stroke: var(--signal); stroke-width: 2.4; }
+.scene--transform .tf-axis-v { stroke: var(--signal); stroke-width: 2; stroke-dasharray: 6 5; }
+.scene--transform .tf-rank-line { stroke: var(--signal); stroke-width: 4; }
+.scene--transform .tf-point { fill: var(--signal); }
+.scene--transform .tf-panel { fill: var(--bg-elev); stroke: var(--line); }
+.scene--transform .tf-panel-title { font-weight: 700; fill: var(--ink); font-family: var(--font-mono); }
+.scene--transform .tf-lora-b { fill: var(--accent-soft); stroke: var(--accent); }
+.scene--transform .tf-lora-a { fill: var(--signal-soft); stroke: var(--signal); }
+.scene--transform .tf-lora-label { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; }
+.scene--transform .tf-circle-wrap { transition: opacity .32s ease; }
+.scene--transform.is-stretch .tf-circle-wrap,
+.scene--transform.is-ellipse .tf-circle-wrap,
+.scene--transform.is-rank1 .tf-circle-wrap,
+.scene--transform.is-lora .tf-circle-wrap { opacity: .2; }
+
+/* Attention 场景 */
+.scene--attention .att-token { opacity: .42; transition: opacity .32s ease; }
+.scene--attention.is-tokens .att-token,
+.scene--attention.is-qkv .att-token { opacity: 1; }
+.scene--attention .att-qkv { opacity: .25; transition: opacity .32s ease; }
+.scene--attention.is-qkv .att-qkv,
+.scene--attention.is-scores .att-qkv,
+.scene--attention.is-weighted .att-qkv { opacity: 1; }
+.scene--attention .att-matrix { opacity: .22; transition: opacity .32s ease; }
+.scene--attention.is-scores .att-matrix,
+.scene--attention.is-weighted .att-matrix,
+.scene--attention.is-heads .att-matrix { opacity: 1; }
+.scene--attention .att-scores,
+.scene--attention .att-weights,
+.scene--attention .att-output,
+.scene--attention .att-heads,
+.scene--attention .att-cache,
+.scene--attention .att-mask { opacity: 0; transition: opacity .32s ease; }
+.scene--attention.is-scores .att-scores { opacity: 1; }
+.scene--attention.is-weighted .att-weights,
+.scene--attention.is-weighted .att-output,
+.scene--attention.is-weighted .att-mask { opacity: 1; }
+.scene--attention.is-heads .att-heads { opacity: 1; }
+.scene--attention.is-cache .att-cache { opacity: 1; }
+.scene--attention .att-box { fill: var(--bg-elev); stroke: var(--line-strong); stroke-width: 1.2; }
+.scene--attention .att-box--hot { stroke: var(--signal); fill: color-mix(in srgb, var(--signal-soft) 55%, var(--bg-elev)); }
+.scene--attention .att-box--out { stroke: var(--accent); fill: var(--accent-soft); }
+.scene--attention .att-box-text { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink); font-weight: 700; }
+.scene--attention .att-small { font-size: 9.5px; }
+.scene--attention .att-link { stroke: var(--muted); stroke-width: 1.6; }
+.scene--attention .att-dot { fill: var(--signal); }
+.scene--attention .att-axis { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-faint); }
+.scene--attention .att-cell { fill: var(--accent); stroke: var(--bg-elev); stroke-width: 2; }
+.scene--attention .att-cell--row { fill: var(--signal); }
+.scene--attention .att-cell-text { font-family: var(--font-mono); font-size: 9.5px; fill: var(--bg-elev); font-weight: 700; }
+.scene--attention .att-cell-text--hot { fill: var(--ink); }
+.scene--attention .att-head-box { fill: var(--bg); stroke: var(--line-strong); }
+.scene--attention .att-head-text { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); font-weight: 700; }
+.scene--attention .att-cache-panel { fill: var(--bg); stroke: var(--line-strong); }
+.scene--attention .att-cache-title { font-family: var(--font-mono); font-size: 11px; fill: var(--signal-strong, var(--signal)); font-weight: 700; }
+.scene--attention .att-kv-block { fill: var(--accent-soft); stroke: var(--accent); }
+.scene--attention .att-kv-block--v { fill: var(--signal-soft); stroke: var(--signal); }
+.scene--attention .att-kv-label { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-soft); }
+.scene--attention .att-mask-cell { fill: var(--red-soft); stroke: var(--red); }
+.scene--attention .att-mask-text { font-family: var(--font-mono); font-size: 9.5px; fill: var(--red); }
+
+@media (max-width: 1080px) {
+  .atlas-lesson { grid-template-columns: 1fr; }
+  .atlas-stage { position: static; }
+}
+@media (max-width: 720px) {
+  .atlas-narrative { padding: 16px 14px 18px; }
+  .atlas-dot { width: 34px; height: 34px; }
+  .km-grid { grid-template-columns: 1fr; }
+  .lesson-cover img { width: 80%; height: 80%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .scene *::before, .lesson-card { transition: none !important; animation: none !important; }
+}

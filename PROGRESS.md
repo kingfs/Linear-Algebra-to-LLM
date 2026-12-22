@@ -29,7 +29,7 @@
 
 | 能力 | 状态 | 规模 / 验证 |
 |---|---|---|
-| 静态阅读站 | 完成 | Astro 7，191 个页面，103 篇概念 + 15 个模块 |
+| 静态阅读站 | 完成 | Astro 7，195 个页面，103 篇概念 + 15 个模块 |
 | 文献与锚点 | 完成 | 103 篇概念页共 351 条文献、325 个正文锚点；`check_refs.py` 校验格式、锚点、DOI/arXiv 元数据 |
 | 随堂测 | 完成 | 452 题，覆盖 103/103 概念，每篇 3–7 题 |
 | 即时判分 | 完成 | 单选/多选/判断/数值；解析 + 回看原文 |
@@ -37,13 +37,14 @@
 | 错题本 | 完成 | 按最近一次作答聚合，可整组/单题重做 |
 | 学习进度 | 完成 | 阅读、正确率、薄弱概念、到期卡片；IndexedDB 本地保存 |
 | 生成图 | 完成 | 64 张图（Matplotlib SVG + Mermaid）；M14 新增评测家族时间线、pass@k/pass^k 两张，构图见 `figures/manifest.yaml` |
-| 质量门禁 | 完成 | `pnpm build`（188 页）、`pnpm check`、`check-quiz.mjs`、`check-site-links.mjs`、`check-render.mjs`、13 项 Playwright E2E |
+| 图解课堂（试点） | 完成（3 节 / 103 点分析） | Paper 风格整体 UI；`/atlas/` 知识图谱与 103 个知识点的母题分析；点积、SVD、Attention 3 节 6 步图解课；本地进度与检查题；e2e 15 项 |
+| 质量门禁 | 完成 | `pnpm build`（195 页）、`pnpm check`、`check-quiz.mjs`、`check-site-links.mjs`、`check-render.mjs`、15 项 Playwright E2E |
 | 子路径部署 | 完成 | `BASE_PATH=/Linear-Algebra-to-LLM/` 构建验证；tag 触发 GitHub Pages workflow |
 
 ```bash
 cd web && pnpm dev --port 4321   # http://127.0.0.1:4321/
-cd web && pnpm build             # 191 页，输出 web/dist
-cd web && pnpm build && pnpm links && node scripts/e2e.mjs   # 0 断链 / 13 checks
+cd web && pnpm build             # 195 页，输出 web/dist
+cd web && pnpm build && pnpm links && node scripts/e2e.mjs   # 0 断链 / 15 checks
 ```
 
 内容仍以根目录 Markdown 为唯一来源；`web/src/content/generated/`、`web/src/data/` 等为构建产物，不提交。
@@ -147,3 +148,4 @@ cd web && pnpm build && pnpm links && node scripts/e2e.mjs   # 0 断链 / 13 che
 | 2026-11-10 | 量化复核修复（P0–P2）：13.8 Hadamard 折叠仅属 PTQ1_0 fork（主线 TQ/STQ 无此要求，推理必须过 P→s→H）、TQ1_0 修正 qs 5 trit/qh 4 trit 布局与「三分之一体积」；Q4_K_M 构成补全（融合 QKV→Q5_K、attn_v/ffn_down 按 use_more_bits→Q6_K、norm 保留 F32、嵌入默认 Q4_K），FFN down 机制改按源码表述；07 修正 K-quants 泛化（Q2/Q3/Q6 为 16×16）、Q2_K 4-bit vs Q3_K 6-bit、scales[12] 推导、SIMD 并行句删除、金字塔改口径；02/03 统一 type_traits/六步口径；cheatsheet IQ2_XXS 索引 8-bit、imatrix 公式改 w；quizbank「三者→二者」；lab14 docstring/实测口径/加权 argmin 翻转断言；README/PROGRESS 统计同步（103 篇/171 Markdown/351 文献/596 知识卡/449→452）；m13-答案补 13.7/13.8；M13 README 表格序号去重 | 本系列 fix(content) |
 | 2026-11-13 | 评测读表方法论补强（v1.11.0）：从 Inkling 2 Small 模型卡反推——14.2 补净分三分量（准确率/尝试率/幻觉率）、14.6 补成对报数与工具依赖度/预处理脚注、14.7 补量纲表与「行名即配置」、13.2 补原生 FP4 训练与显存取舍；全部数字标注为读表演示口径 | 本系列 feat(m14) |
 | 2026-12-02 | 评测索引补全（v1.12.0）：M14 版本谱系总表按七组重排，补入 FrontierSWE、Terminal-Bench Science、FrontierML、PMPP-Hard、GDPval/GDPval-AA、Briefcase-AA、AutomationBench-AA、JobBench、EnterpriseOps-Gym、FMR-Bench、FrontierMath、NIAH、MRCR、HarmBench、HoneyBench、DesignArena、BBH/DROP、C-Eval/CMMLU；新增「用 Ergo 卡读表」实例；修正 14.7 PMPP-Hard 方向（AUC 越大越好）；14.3 补 FrontierSWE 的 20 小时协议 | 本系列 feat(m14) |
+| 2026-12-22 | 图解课堂试点与教学 UI 调整：按 Paper 风格重做全局 token/组件；新增 `/atlas/` 知识图谱（103 个知识点母题分析）与点积、SVD、Attention 3 节 6 步图解课；同步脚本校验 scene/focus/source/检查题；e2e 增加图解课持久化与移动端检查 | 本系列 feat(atlas) |

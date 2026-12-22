@@ -1,0 +1,194 @@
+# 图解课堂试点课：每课 6 个场景状态，来源概念与原文一一对应。
+# 校验与生成见 web/scripts/sync-content.mjs；场景状态契约见 atlas/scenes.json。
+lessons:
+  - id: dot-product
+    order: 1
+    scene: vectors
+    concept: "1.3"
+    source: "01-向量与几何/03-点积.md"
+    cover: dot-product.svg
+    title: "点积：一个数里的长度与方向"
+    subtitle: "从投影看到 Attention 的匹配分"
+    summary: "两个向量经过投影、符号、缩放、余弦，最后落成 Attention 里的一排匹配分。"
+    minutes: 8
+    difficulty: 1
+    steps:
+      - focus: pair
+        title: "先摆出两个向量"
+        body: |-
+          想象用户向量 $\mathbf{u}$ 和商品向量 $\mathbf{v}$ 从同一点出发。长度和夹角都在图里，但推荐系统只想用一个数排序：它该记下什么？
+
+          点积先做一件很朴素的事：把两个向量的对应分量相乘，再加起来。图上的两条箭头就是这两个向量。
+        note: "先标出长度和夹角，别急着代坐标。"
+      - focus: shadow
+        title: "影子长度 × 对方长度"
+        body: |-
+          把 $\mathbf{u}$ 垂直投到 $\mathbf{v}$ 的方向上，影子长度是 $\|\mathbf{u}\|\cos\theta$。点积正好等于 $\|\mathbf{v}\|$ 乘上这段影子。
+
+          图上的虚线就是垂线，橙色一段是影子。影子落在反方向时，长度带负号。
+        note: "影子为负 → 点积为负；影子为零 → 两个方向垂直。"
+      - focus: sign
+        title: "先看符号：顺着还是逆着"
+        body: |-
+          夹角小于 $90^\circ$，影子与 $\mathbf{v}$ 同向，点积为正；等于 $90^\circ$ 时影子缩成一点，点积为零；超过 $90^\circ$ 就变成负分。
+
+          所以点积是一个**有方向的相似度**，而不只是「越大越像」。
+        note: "点积为零只说明正交，不说明两个向量无关。"
+      - focus: scale
+        title: "长度混进来了"
+        body: |-
+          把 $\mathbf{u}$ 拉长到 2 倍，方向完全没变，但点积也变成 2 倍。图上的橙色影子跟着变长。
+
+          这就是「长向量霸榜」的来源：点积同时量了相关性和长度。只按点积排序时，热门大牌的向量更容易拿高分。
+        note: "先归一化，或直接改用余弦相似度。"
+      - focus: cosine
+        title: "余弦：把长度拿掉"
+        body: |-
+          除以 $\|\mathbf{u}\|\|\mathbf{v}\|$，剩下的只有 $\cos\theta$。两个向量都变成单位长度时，点积和余弦就是同一个数。
+
+          图上两条向量被缩到同一圈上，夹角没有变——语义检索偏爱余弦，原因就在这里。
+        note: "检索里先归一化再点积，等价于余弦。"
+      - focus: attention
+        title: "Attention 里的一排点积分"
+        body: |-
+          Transformer 里，query 和每个 key 做点积，得到当前位置对所有位置的匹配分：$\mathbf{q}\cdot\mathbf{k}_j$。维度 $d_k$ 变大时点积的方差也变大，所以还要除以 $\sqrt{d_k}$，防止 softmax 过早饱和。
+
+          图上的每一列就是一次 $\mathbf{q}\cdot\mathbf{k}_j$。点积这条几何直觉，最后变成了大模型里的注意力权重。
+        note: '分数太大 → softmax 几乎只选一个位置；$\sqrt{d_k}$ 是在控制量级。'
+    check:
+      prompt: '把用户向量 $\mathbf{u}$ 整体乘 2、商品向量不变，只按点积排序可能发生什么？'
+      options:
+        - "排序不变，因为方向没有变"
+        - "该用户对所有商品的点积都翻倍，长向量商品更容易霸榜；应先归一化或用余弦"
+        - "点积变负，排序完全反过来"
+        - "点积不变，因为夹角没有变"
+      answer: 1
+      explanation: '点积对两个向量的长度都敏感：$\mathbf{u}$ 乘 2，所有商品的分数一起乘 2，但原本长度大的商品乘出来的数更大，排序会被长度放大。方向没变、夹角也没变，所以变负和不变都不对；余弦把长度除掉，才只看方向。'
+
+  - id: svd-geometry
+    order: 2
+    scene: transform
+    concept: "7.1"
+    source: "07-SVD/01-SVD的几何.md"
+    cover: svd.svg
+    title: "SVD 的几何：旋转—拉伸—旋转"
+    subtitle: "单位圆怎样变成椭圆"
+    summary: "任何矩阵都先把输入转到一组正交方向，沿轴拉伸，再转出去；拉伸倍数就是奇异值。"
+    minutes: 8
+    difficulty: 2
+    steps:
+      - focus: circle
+        title: "单位圆：所有方向都在"
+        body: |-
+          取平面上所有长度为 1 的向量，它们组成一个单位圆。矩阵 $A$ 作用上去，圆会被压扁或拉长，但形状仍是椭圆。
+
+          为什么一定是椭圆？因为线性变换把直线变成直线，把圆这样的二次曲线变成另一条二次曲线。
+        note: "先看整个圆，而不是只看一根向量。"
+      - focus: rotate
+        title: "第一步：转到输入的正交轴"
+        body: |-
+          SVD 先找一个正交矩阵 $V^\top$，把输入转一下，让「会被拉到最长」的方向对上坐标轴。图中网格转过一个角度，圆还是那个圆。
+
+          这一步不改变形状，只是换了一组更好观察的坐标。
+        note: "旋转不改长度；它只是换坐标。"
+      - focus: stretch
+        title: "第二步：沿轴拉伸"
+        body: |-
+          在转好的坐标里，矩阵只需要沿两根正交轴分别拉伸，倍数记作 $\sigma_1\ge\sigma_2\ge0$。对角矩阵 $\Sigma$ 干的就是这件事，图上的网格被拉开。
+
+          这两个非负倍数就是奇异值；它们可以是 0，说明那个方向被完全压扁。
+        note: "奇异值永远非负，按从大到小排。"
+      - focus: ellipse
+        title: "第三步：转回去"
+        body: |-
+          最后乘上正交矩阵 $U$，把椭圆转到它真正的朝向。椭圆的半轴长度还是 $\sigma_1,\sigma_2$，方向则是 $U$ 的列。
+
+          合起来：$A=U\Sigma V^\top$。任何矩阵的几何作用，都是「转—拉伸—转」。
+        note: '椭圆两根轴的方向在 $U$，长度在 $\Sigma$，输入方向在 $V$。'
+      - focus: rank1
+        title: "只留前 $k$ 个：圆塌成线段"
+        body: |-
+          把小的奇异值丢掉，只保留前 $k$ 项 $\sigma_i\mathbf{u}_i\mathbf{v}_i^\top$，就得到低秩近似。图中只保留了 $\sigma_1$，平面被压成一条线。
+
+          $k$ 越小越省空间，但丢掉的纹理也越多；「取多大 $k$」是压缩里真正的决策。
+        note: "截断后保留多少能量，由被丢掉的奇异值平方和决定。"
+      - focus: lora
+        title: "放到模型里：低秩更新"
+        body: |-
+          LoRA 微调一个权重矩阵 $W$ 时，并不直接改满秩的 $\Delta W$，而是设 $\Delta W=BA$，其中 $B\in\mathbb{R}^{d\times r}$、$A\in\mathbb{R}^{r\times d}$，$r$ 远小于 $d$。
+
+          这把「更新」限制在了低秩子空间里：可训练参数少、显存小。代价是秩太小可能欠拟合，能不能有效取决于任务需要改多少方向。
+        note: "LoRA 的低秩是构造出来的；SVD 是分析/压缩低秩结构的工具。"
+    check:
+      prompt: "对矩阵 $A$ 做 SVD，$A$ 把单位圆变成椭圆。下面哪句话正确？"
+      options:
+        - "椭圆半轴长度等于 $A$ 的特征值，方向等于特征向量"
+        - "椭圆半轴长度是 $A$ 的奇异值，方向是 $U$ 的列，输入方向是 $V$ 的列"
+        - "只有对称矩阵才能做 SVD，其他矩阵的圆会变成任意曲线"
+        - "奇异值可以是负数，负号表示方向反转"
+      answer: 1
+      explanation: 'SVD 是 $A=U\Sigma V^\top$：$V$ 选输入正交方向，$\Sigma$ 沿轴做非负拉伸，$U$ 给出输出椭圆的正交方向。非对称矩阵一样可以做 SVD，椭圆只是可能倾斜；奇异值非负。特征值只对标量矩阵或方阵的特定方向才有意义，不能替代奇异值。'
+
+  - id: attention-qkv
+    order: 3
+    scene: attention
+    concept: "11.3"
+    source: "11-大模型专题/03-Attention-上-QKV.md"
+    cover: qkv-shapes.svg
+    title: "Attention：先打分，再软查表"
+    subtitle: "Q、K、V 与 KV Cache 的关系"
+    summary: "每个 token 用 query 去问所有 key，softmax 变成权重，再取 value；解码时 K/V 要留，Q 不用留。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: tokens
+        title: "输入是 $T$ 个 token 向量"
+        body: |-
+          一句话进入模型时，$T$ 个 token 各有一个 $D$ 维向量，摞起来是 $X\in\mathbb{R}^{T\times D}$。图中每一行就是一个位置。
+
+          Attention 要在这些位置之间「互相看」，而不是每个位置各算各的。
+        note: "先看形状 $[T,D]$：行是位置，列是特征。"
+      - focus: qkv
+        title: "每个 token 投影三份角色"
+        body: |-
+          同一个 $X$ 乘三个权重矩阵，得到 $Q=XW_Q$、$K=XW_K$、$V=XW_V$。可以把它想成一次软查表：Q 是「我想找什么」，K 是「我有什么标签」，V 是「选我时给你的内容」。
+
+          三者形状通常都是 $[T,d_k]$ 或 $[T,d_v]$，由 $D$ 投影而来。
+        note: "Q/K/V 都是学出来的，不是人工标注的语义。"
+      - focus: scores
+        title: "QKᵀ：每个 query 给所有 key 打分"
+        body: |-
+          $QK^\top$ 是 $[T,T]$ 的分数矩阵：第 $i$ 行是第 $i$ 个位置对全部位置的匹配分，算法还是上一课的点积。
+
+          维度 $d_k$ 大时点积的方差变大，所以常见实现会除以 $\sqrt{d_k}$，让 softmax 前分数保持合适的量级。
+        note: "先看行：一行对应一个 query；列对应 key。"
+      - focus: weighted
+        title: "softmax 成权重，再乘 V"
+        body: |-
+          每一行做 softmax，得到和为 1 的权重；再用它加权平均所有 $V$，输出这一位置的新表示。自回归解码时，未来位置的分数要设成 $-\infty$（因果掩码），否则会偷看答案。
+
+          图中只高亮了一行：一个 query 把权重分给了最相关的几个 value。
+        note: "权重和恒为 1：即使 key 都不相关，输出仍是凸组合——这是幻觉的数学根源。"
+      - focus: heads
+        title: "多头：同时做几种查表"
+        body: |-
+          把 $D$ 维切成 $H$ 个头，每个头有自己的 $W_Q,W_K,W_V$，在 $d_k=D/H$ 的子空间里各算一次 attention，再把结果拼回 $D$ 维。
+
+          每个头可以学到不同的匹配方式；$QK^\top$ 的分数矩阵也变成每个头一份。
+        note: "头数增加时分母 $d_k$ 变小，每种匹配的维度更窄。"
+      - focus: cache
+        title: "K/V 留着，Q 用完就走"
+        body: |-
+          自回归生成时，第 $t$ 个 token 的 query 只需要和所有历史 key 打分、再取历史 value。历史 K/V 对之后的每个 token 还有用，于是被缓存成 KV Cache；当前 Q 只在当前步用，下一步就换新 query，所以不缓存。
+
+          代价是显存随层数、头数、序列长度线性增长。图中历史 K/V 被压在缓存条里，每生成一步就多一列。
+        note: "KV Cache 省的是重复投影/搬运，换的是显存；它不减少 attention 的 $T^2$ 分数计算。"
+    check:
+      prompt: "自回归生成第 $t$ 个 token 时，为什么缓存历史 K/V，却不缓存 Q？"
+      options:
+        - "Q 的维度比 K/V 大，存不下"
+        - "历史 K/V 会被之后每个 query 反复读取；当前 Q 用完这一步就换新的"
+        - "因为 Q 不需要参与 softmax"
+        - "缓存 K/V 后就不必计算注意力分数了"
+      answer: 1
+      explanation: "第 $t$ 步的 query 只需要拿来和所有历史 key 打分；它不会在后续步骤再被查询，所以缓存 Q 没有收益。历史 K/V 则会被后续每个新 query 反复使用。K/V 和 Q 的维度通常相同；Q 当然要参与分数计算；缓存 K/V 只是省去重复投影，当前 query 仍要和缓存里的每个 key 算点积。"

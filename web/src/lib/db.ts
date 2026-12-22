@@ -50,7 +50,12 @@ export async function idbGetAll<T = any>(store: string): Promise<T[]> {
   });
 }
 
-export type Progress = { route: string; readAt: number };
+export type Progress = {
+  route: string;
+  readAt: number;
+  atlasStep?: number;
+  atlasCompletedAt?: number;
+};
 export type Attempt = {
   id: string;
   questionId: string;

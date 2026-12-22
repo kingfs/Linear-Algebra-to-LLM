@@ -4,6 +4,12 @@ import nav from "../data/nav.json";
 import stats from "../data/stats.json";
 import cards from "../data/cards.json";
 import quizbank from "../data/quizbank.json";
+import atlasData from "../data/atlas.json";
+import knowledge from "../data/knowledge-map.json";
+import { withBase } from "../lib/base";
+
+const atlasLessons = (atlasData.lessons as any[]).slice(0, 3);
+const atlasTotal = (knowledge as any).total;
 
 const modules = nav as any[];
 const totalMinutes = modules.reduce((s: number, m: any) => s + m.concepts.reduce((x: number, c: any) => x + c.minutes, 0), 0);
@@ -39,6 +45,7 @@ const moduleBlurb: Record<string, string> = {
     <div class="hero-actions">
       <a class="btn primary" href="/learn/m00/why-linear-algebra/">从第一课开始 →</a>
       <a class="btn" href="/learn/m01/dot-product/">从点积开始</a>
+      <a class="btn" href={withBase("/atlas/")}>图解课堂</a>
       <a class="btn" href="/practice/">进入练习场</a>
       <a class="btn ghost" href="/pages/docs/学习地图/">看学习地图</a>
     </div>
@@ -49,6 +56,31 @@ const moduleBlurb: Record<string, string> = {
       <div class="stat"><b>{cardCount}</b><span>知识卡</span></div>
     </div>
   </section>
+
+  <div class="section-head">
+    <h2>图解课堂</h2>
+    <a href={withBase("/atlas/")}>全部 {atlasTotal} 个知识点的分析 →</a>
+  </div>
+  <div class="atlas-lessons">
+    {atlasLessons.map((lesson: any) => (
+      <a class="lesson-card" href={withBase(lesson.route)}>
+        <div class="lesson-cover">
+          {lesson.coverUrl && <img src={withBase(lesson.coverUrl)} alt={`${lesson.title} 示意图`} loading="lazy" />}
+          <span class="lesson-cover__fig">FIG. {lesson.concept}</span>
+        </div>
+        <div class="lesson-card-body">
+          <div class="lesson-card-meta">
+            <span class="badge accent">图解</span>
+            <span>约 {lesson.minutes} 分钟</span>
+            <span>{lesson.steps.length} 步</span>
+          </div>
+          <h3>{lesson.title}</h3>
+          <p>{lesson.summary}</p>
+          <span class="lesson-card-cta">进入图解 →</span>
+        </div>
+      </a>
+    ))}
+  </div>
 
   <div class="section-head">
     <h2>从哪开始</h2>

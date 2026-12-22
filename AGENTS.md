@@ -2,7 +2,7 @@
 
 > 这是一份写给「未来的自己 / 其他 agent / 人类贡献者」的操作手册。
 > 开始任何任务前，先读完本文件的 **§0 一分钟速览** 与 **§11 工作流**。
-> 最后更新：2026-10-23 ｜ 维护者：课程作者（人类）与 AI agent 共同维护。
+> 最后更新：2026-12-22 ｜ 维护者：课程作者（人类）与 AI agent 共同维护。
 
 ---
 
@@ -187,7 +187,7 @@ llm_hooks: [embedding, attention]
 ```bash
 task check                       # = 结构 + 文献 + 阅读时间 + 前沿追踪 + 规模统计 + 链接
 task check:web                   # 构建后查站内链接、锚点与渲染
-task e2e                         # 13 项浏览器检查
+task e2e                         # 15 项浏览器检查
 ```
 
 也可以直接跑底层脚本：
@@ -292,7 +292,7 @@ pnpm install
 pnpm dev --port 4321     # http://127.0.0.1:4321/
 pnpm build               # 静态构建到 web/dist
 pnpm check               # astro check（TypeScript）
-node scripts/e2e.mjs     # 13 项浏览器端到端检查
+node scripts/e2e.mjs     # 15 项浏览器端到端检查
 node scripts/check-quiz.mjs ../quizbank/m01.yaml
 node scripts/check-site-links.mjs   # 构建后全站链接/锚点检查
 node scripts/check-render.mjs      # 表格公式 / details / ASCII 图 / 未渲染 $ 检查
@@ -352,3 +352,13 @@ python3 scripts/check_links.py
   BASE_PATH=/Linear-Algebra-to-LLM/ pnpm links
   BASE_URL=http://127.0.0.1:4322/Linear-Algebra-to-LLM node scripts/e2e.mjs
   ```
+
+### 14.7 图解课堂（`atlas/`）
+
+- 源数据：`atlas/scenes.json`（每个场景声明的有序 focus 序列）与 `atlas/lessons.yaml`（试点课的 scene、source、6 个 steps、检查题）。`web/src/data/atlas.json`、`knowledge-map.json` 是 `pnpm sync` 生成的，不手改、不提交。
+- 每节课的 `source` 必须是对应 `concept` 的真实 Markdown；`steps` 数量与 focus 顺序必须与 scene 声明一致；检查题至少 2 个互异选项。校验失败会让 `sync` 退出。
+- 场景组件在 `web/src/components/atlas/scenes/`，注册关系在 `AtlasLesson.tsx`；新增 scene 时同步 `atlas/scenes.json` 与组件映射。页面在 `web/src/pages/atlas/`，样式在 `web/src/styles/atlas.css`。
+- 知识点分析由 `sync-content.mjs` 生成到 `web/src/data/knowledge-map.json`（按模块基础母题 + 标题关键词覆盖，统计图/题/图解课）。它只是启发式分类，不是人工定稿；改内容后应抽查。
+- 图解进度沿用 IndexedDB `progress`（route `/atlas/<id>/`，新增可选 `atlasStep`、`atlasCompletedAt`），不要另开一套存储，也不要混入答题正确率/每日题数。
+- 视觉方向是 Paper 风格（暖纸 / 墨线 / 深墨绿与锈橙）；改主题 token 时保持 light/dark 两套与对比度，别把参考站插画/文案/Logo 直接搬进来。
+- 提交前至少跑：`cd web && pnpm build && node scripts/check-site-links.mjs && node scripts/check-render.mjs && node scripts/e2e.mjs`，以及根目录 `python3 scripts/check.py` 与 `check_links.py`。

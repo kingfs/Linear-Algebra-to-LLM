@@ -383,12 +383,177 @@ if (fs.existsSync(figManifestPath)) {
   }
 }
 
+// ---------------------------------------------------------------- 图解课堂：知识点分析与试点课
+// 对全部概念做一次可解释的分类：每个知识点属于哪种视觉母题、有没有现成图/题、是否已有图解课。
+// 输入：根目录 Markdown + figures/manifest.yaml + quizbank；输出：knowledge-map.json / atlas.json。
+const MOTIFS = {
+  space: { label: "空间与几何", hint: "向量、投影、正交、基与秩" },
+  transform: { label: "矩阵与变换", hint: "线性映射、行列式、特征值、SVD" },
+  system: { label: "求解与优化", hint: "方程组、最小二乘、梯度与迭代" },
+  probability: { label: "概率与数据", hint: "分布、协方差、PCA、随机矩阵" },
+  numeric: { label: "数值与硬件", hint: "浮点误差、GEMM、稀疏、量化" },
+  flow: { label: "模型与系统链路", hint: "Attention、MoE、推理、评测流程" },
+  evaluation: { label: "评测与决策", hint: "基准、读表、版本、选型" },
+};
+const MODULE_MOTIF = {
+  M00: "space", M01: "space", M02: "space", M03: "transform", M04: "system",
+  M05: "transform", M06: "transform", M07: "transform", M08: "system", M09: "probability",
+  M10: "numeric", M11: "flow", M12: "transform", M13: "flow", M14: "evaluation",
+};
+const MOTIF_SCENE = {
+  space: "vectors", transform: "transform", flow: "attention",
+  system: "optimization", probability: "distribution", numeric: "memory", evaluation: "decision",
+};
+function motifOf(doc) {
+  const title = String(doc.data.title || "");
+  let motif = MODULE_MOTIF[doc.data.module] || "transform";
+  if (/随机矩阵/.test(title)) motif = "probability";
+  if (/量化|数值|精度/.test(title)) motif = "numeric";
+  if (/评测|基准|读表/.test(title)) motif = "evaluation";
+  if (/方程|最小二乘|伪逆|条件数|梯度|优化|Hessian|Jacobian|凸|拉格朗日|牛顿|迭代/.test(title)) motif = "system";
+  return motif;
+}
+
+const scenesPath = path.join(ROOT, "atlas/scenes.json");
+let atlasScenes = {};
+if (fs.existsSync(scenesPath)) {
+  try {
+    atlasScenes = JSON.parse(fs.readFileSync(scenesPath, "utf8"));
+  } catch (e) {
+    errors.push(`atlas/scenes.json 解析失败：${e.message}`);
+  }
+}
+if (!Object.keys(atlasScenes).length) errors.push("atlas/scenes.json 为空或缺失");
+
+const atlasLessons = [];
+const lessonIds = new Set();
+const lessonsPath = path.join(ROOT, "atlas/lessons.yaml");
+if (fs.existsSync(lessonsPath)) {
+  let parsed;
+  try {
+    parsed = YAML.parse(fs.readFileSync(lessonsPath, "utf8"));
+  } catch (e) {
+    errors.push(`atlas/lessons.yaml 解析失败：${e.message}`);
+  }
+  const conceptById = new Map(conceptDocs.map((d) => [String(d.data.id), d]));
+  for (const raw of parsed?.lessons || []) {
+    const where = `atlas/lessons.yaml:${raw?.id || "(无 id)"}`;
+    if (!raw?.id) { errors.push(`${where}: 缺少 id`); continue; }
+    if (lessonIds.has(raw.id)) errors.push(`${where}: 重复 id`);
+    lessonIds.add(raw.id);
+    for (const field of ["title", "subtitle", "summary", "source", "scene"]) {
+      if (!raw[field]) errors.push(`${where}: 缺少 ${field}`);
+    }
+    if (!Number.isFinite(Number(raw.order))) errors.push(`${where}: order 必须是数字`);
+    if (!Number.isFinite(Number(raw.minutes))) errors.push(`${where}: minutes 必须是数字`);
+    if (![1, 2, 3].includes(Number(raw.difficulty))) errors.push(`${where}: difficulty 只能是 1/2/3`);
+    const focusSeq = atlasScenes[raw.scene];
+    if (!focusSeq) errors.push(`${where}: 未注册的 scene ${raw.scene}`);
+    const steps = Array.isArray(raw.steps) ? raw.steps : [];
+    if (focusSeq) {
+      if (steps.length !== focusSeq.length) errors.push(`${where}: steps 数量 ${steps.length} 与 scene ${raw.scene} 的 focus 数量 ${focusSeq.length} 不一致`);
+      steps.forEach((step, i) => {
+        if (step?.focus !== focusSeq[i]) errors.push(`${where}: steps[${i}].focus=${step?.focus}，应为 ${focusSeq[i]}`);
+        if (!step?.title || !step?.body || !step?.note) errors.push(`${where}: steps[${i}] 缺少 title/body/note`);
+      });
+    }
+    const pair = String(raw.concept || "");
+    if (!conceptById.has(pair)) errors.push(`${where}: concept ${pair} 不在概念列表中`);
+    const sourceAbs = raw.source ? path.resolve(ROOT, raw.source) : "";
+    if (!raw.source || !fs.existsSync(sourceAbs)) errors.push(`${where}: source 文件不存在 ${raw.source}`);
+    if (raw.cover && !fs.existsSync(path.join(ROOT, "figures/out", raw.cover))) errors.push(`${where}: cover 图不存在 figures/out/${raw.cover}`);
+    if (raw.source && conceptById.get(pair)?.rel !== raw.source) {
+      errors.push(`${where}: source 与 concept ${pair} 的 Markdown 不一致（${raw.source}）`);
+    }
+    const sourceRoute = routeBySource.get(sourceAbs) || "";
+    const check = raw.check || {};
+    if (!check.prompt || !check.explanation) errors.push(`${where}: check 缺 prompt 或 explanation`);
+    if (!Array.isArray(check.options) || check.options.length < 2 || new Set(check.options).size !== check.options.length) {
+      errors.push(`${where}: check.options 至少 2 个且互异`);
+    }
+    if (!Number.isInteger(check.answer) || check.answer < 0 || check.answer >= (check.options?.length || 0)) {
+      errors.push(`${where}: check.answer 下标无效`);
+    }
+    atlasLessons.push({
+      ...raw,
+      order: Number(raw.order),
+      minutes: Number(raw.minutes),
+      difficulty: Number(raw.difficulty),
+      concept: pair,
+      module: conceptById.get(pair)?.data.module || "",
+      sourceRoute,
+      coverUrl: raw.cover ? `/figures/${raw.cover}` : null,
+      route: `/atlas/${raw.id}/`,
+    });
+  }
+} else {
+  warnings.push("atlas/lessons.yaml 不存在，跳过图解课");
+}
+atlasLessons.sort((a, b) => a.order - b.order);
+for (const [i, l] of atlasLessons.entries()) {
+  if (l.order !== i + 1) warnings.push(`atlas/lessons.yaml: ${l.id} 的 order=${l.order}，建议按 1..N 连续编号`);
+}
+
+const lessonByConcept = new Map(atlasLessons.map((l) => [l.concept, l]));
+const knowledgeConcepts = conceptDocs.map((doc) => {
+  const id = String(doc.data.id);
+  const motif = motifOf(doc);
+  const figure = figures.find((f) => !f.inline && (f.concepts || []).map(String).includes(id));
+  const lesson = lessonByConcept.get(id);
+  const sceneHint = lesson?.scene || MOTIF_SCENE[motif] || null;
+  return {
+    id,
+    title: doc.data.title,
+    module: doc.data.module,
+    slug: doc.data.slug,
+    route: doc.data.route,
+    level: doc.data.level,
+    minutes: doc.data.minutes,
+    prereq: doc.data.prereq || [],
+    tags: doc.data.tags || [],
+    llm_hooks: doc.data.llm_hooks || [],
+    motif,
+    motifLabel: MOTIFS[motif]?.label || motif,
+    sceneHint,
+    sceneReady: Boolean(sceneHint && atlasScenes[sceneHint]),
+    figure: figure ? { id: figure.id, file: figure.file, caption: figure.caption } : null,
+    quizCount: quizByConcept[id]?.length || 0,
+    atlasLesson: lesson?.id || null,
+  };
+});
+const motifSummary = Object.fromEntries(
+  Object.entries(MOTIFS).map(([key, meta]) => {
+    const list = knowledgeConcepts.filter((c) => c.motif === key);
+    const scene = MOTIF_SCENE[key];
+    return [key, {
+      label: meta.label,
+      hint: meta.hint,
+      count: list.length,
+      scene,
+      sceneReady: Boolean(scene && atlasScenes[scene]),
+      lessonCount: list.filter((c) => c.atlasLesson).length,
+      withFigure: list.filter((c) => c.figure).length,
+      quizCount: list.reduce((s, c) => s + c.quizCount, 0),
+    }];
+  }),
+);
+const knowledgeMap = {
+  generatedAt: new Date().toISOString(),
+  method: "按模块给出基础母题，再按标题关键词覆盖（量化/评测/方程/优化等）；有 figure/quiz 与 atlas 课的状态都是实际统计。",
+  total: knowledgeConcepts.length,
+  motifs: motifSummary,
+  scenes: atlasScenes,
+  concepts: knowledgeConcepts,
+};
+
 // ---------------------------------------------------------------- 输出数据
 writeJSON("nav.json", nav);
 writeJSON("search.json", search);
 writeJSON("cards.json", cards);
 writeJSON("quizbank.json", quizByConcept);
 writeJSON("figures.json", figures);
+writeJSON("atlas.json", { scenes: atlasScenes, lessons: atlasLessons });
+writeJSON("knowledge-map.json", knowledgeMap);
 
 // 把 labs 的 .py 作为静态资源提供，方便网页里的实验链接直接打开
 rmrf(PUBLIC_LABS);

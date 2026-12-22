@@ -1,0 +1,137 @@
+---
+import Base from "../../layouts/Base.astro";
+import atlasData from "../../data/atlas.json";
+import knowledge from "../../data/knowledge-map.json";
+import nav from "../../data/nav.json";
+import stats from "../../data/stats.json";
+import { withBase } from "../../lib/base";
+
+const lessons = atlasData.lessons as any[];
+const kMap = knowledge as any;
+const concepts = kMap.concepts as any[];
+const modules = (nav as any[]).map((m) => ({
+  ...m,
+  concepts: concepts.filter((c) => c.module === m.id),
+}));
+const motifEntries = Object.entries(kMap.motifs) as [string, any][];
+const motifTone: Record<string, string> = {
+  space: "var(--accent)",
+  transform: "var(--signal)",
+  system: "var(--amber)",
+  probability: "var(--violet)",
+  numeric: "var(--cyan)",
+  flow: "var(--green)",
+  evaluation: "var(--red)",
+};
+const sceneName: Record<string, string> = {
+  vectors: "向量 · 投影",
+  transform: "矩阵 · 变换",
+  attention: "Attention · 链路",
+};
+const first = lessons[0];
+---
+
+<Base title="图解课堂" wide={true}>
+  <section class="hero atlas-hero">
+    <div class="eyebrow">Teaching Atlas · 图解课堂</div>
+    <h1>先看图，<br />再把机制讲出来</h1>
+    <p class="lead">
+      把线性代数到大模型的 103 个知识点逐个过了一遍：按视觉母题分组，先交付 3 节可逐步推进的图版课。
+      每节课只做一件事，图上先变，正文再解释；看懂了，再用最后一道判断检查自己。
+    </p>
+    <div class="hero-actions">
+      {first && <a class="btn primary" href={withBase(first.route)}>从「{first.title}」开始 →</a>}
+      <a class="btn" href={withBase("/pages/docs/学习地图/")}>先看学习地图</a>
+      <a class="btn ghost" href={withBase("/practice/")}>去练习场</a>
+    </div>
+    <div class="stats atlas-stats">
+      <div class="stat"><b>{kMap.total}</b><span>已分析知识点</span></div>
+      <div class="stat"><b>{motifEntries.length}</b><span>视觉母题</span></div>
+      <div class="stat"><b>{lessons.length}</b><span>节试点图解课</span></div>
+      <div class="stat"><b>{stats.figures}</b><span>张已有生成图</span></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>试点图解课</h2>
+    <a href={withBase("/atlas/")}>全部图解课 →</a>
+  </div>
+  <div class="atlas-lessons">
+    {lessons.map((lesson) => (
+      <a class="lesson-card" href={withBase(lesson.route)}>
+        <div class="lesson-cover">
+          {lesson.coverUrl && <img src={withBase(lesson.coverUrl)} alt={`${lesson.title} 示意图`} loading="lazy" />}
+          <span class="lesson-cover__fig">FIG. {lesson.concept}</span>
+        </div>
+        <div class="lesson-card-body">
+          <div class="lesson-card-meta">
+            <span class="badge accent">{sceneName[lesson.scene] || lesson.scene}</span>
+            <span>约 {lesson.minutes} 分钟</span>
+            <span>{lesson.steps.length} 步</span>
+          </div>
+          <h3>{lesson.title}</h3>
+          <p>{lesson.summary}</p>
+          <span class="lesson-card-cta">进入图解 →</span>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <div class="section-head">
+    <h2>知识图谱</h2>
+    <a href={withBase("/pages/curriculum/syllabus/")}>完整大纲 →</a>
+  </div>
+  <p class="atlas-note-inline">
+    分析口径：按模块给出基础母题，再按标题关键词覆盖（量化 / 评测 / 方程 / 优化等）；图、题与图解课的数量都来自仓库实际统计。
+    完整逐点数据由 <code>web/scripts/sync-content.mjs</code> 生成到 <code>knowledge-map.json</code>。
+  </p>
+  <div class="atlas-motifs">
+    {motifEntries.map(([key, motif]) => (
+      <div class="atlas-motif">
+        <div class="atlas-motif-top">
+          <span class="atlas-motif-name" style={`color:${motifTone[key]}`}>{motif.label}</span>
+          <span class="atlas-motif-count">{motif.count}</span>
+        </div>
+        <p>{motif.hint}</p>
+        <span class="atlas-motif-meta">
+          {motif.sceneReady ? "场景已就绪" : "规划场景"} · 图 {motif.withFigure} · 图解课 {motif.lessonCount}
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <div class="km-toolbar">
+    <span class="badge accent">103 个知识点</span>
+    <span class="badge">模块内按编号排序</span>
+    <span class="km-legend">
+      {motifEntries.map(([key, motif]) => (
+        <span><i class="km-dot" style={`background:${motifTone[key]}`}></i>{motif.label}</span>
+      ))}
+    </span>
+  </div>
+
+  {modules.map((m) => (
+    <details class="km-module" open={m.id === "M01"}>
+      <summary>
+        <span>{m.id}</span>
+        <span class="km-sum-title">{m.title.replace(/^M\d\d\s*/, "")}</span>
+        <span class="badge">{m.concepts.length} 个知识点</span>
+        <span class="km-sum-meta">{m.concepts.filter((c: any) => c.sceneReady).length} 个已有可复用场景</span>
+      </summary>
+      <div class="km-grid">
+        {m.concepts.map((c: any) => (
+          <a class="km-concept" href={withBase(c.route)} style={`--cat:${motifTone[c.motif]}`}>
+            <span class="km-id">{c.id}</span>
+            <span class="km-title">{c.title}</span>
+            <span class="km-meta">
+              <span>{c.motifLabel}</span>
+              {c.quizCount > 0 && <span class="km-tag">{c.quizCount} 题</span>}
+              {c.figure && <span class="km-tag">图</span>}
+              {c.atlasLesson && <span class="km-tag km-tag--atlas">图解</span>}
+            </span>
+          </a>
+        ))}
+      </div>
+    </details>
+  ))}
+</Base>

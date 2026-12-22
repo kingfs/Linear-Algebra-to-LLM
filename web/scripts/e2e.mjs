@@ -122,6 +122,30 @@ try {
   if (!(fracScale && fracScale < 0.8)) throw new Error(`KaTeX 字号未正确缩放（ratio=${fracScale}），CSS 与标记版本可能不匹配`);
   ok("KaTeX fraction is typeset at script size");
 
+  await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });
+  const conceptCount = await page.locator(".km-concept").count();
+  if (conceptCount !== 103) throw new Error(`knowledge map expected 103 concepts, got ${conceptCount}`);
+  await page.goto(`${BASE}/atlas/dot-product/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "pair") throw new Error("atlas lesson did not start at pair");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(150);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "shadow") throw new Error("atlas arrow key did not advance scene");
+  await page.locator(".atlas-dot").last().click();
+  await page.waitForTimeout(150);
+  await page.locator(".atlas-option").nth(1).click();
+  await page.getByRole("button", { name: "提交判断" }).click();
+  await page.waitForSelector(".atlas-success", { timeout: 5000 });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector(".atlas-success", { timeout: 5000 });
+  ok("atlas knowledge map lists 103 concepts; lesson steps, checkpoint and progress persist");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });
+  const atlasOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (atlasOverflow > 1) throw new Error(`atlas page overflows on mobile by ${atlasOverflow}px`);
+  ok("atlas page has no horizontal overflow on mobile");
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/learn/m01/dot-product/`, { waitUntil: "networkidle" });
   await page.locator("#menu-btn").click();

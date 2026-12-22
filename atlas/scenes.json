@@ -1,0 +1,5 @@
+{
+  "vectors": ["pair", "shadow", "sign", "scale", "cosine", "attention"],
+  "transform": ["circle", "rotate", "stretch", "ellipse", "rank1", "lora"],
+  "attention": ["tokens", "qkv", "scores", "weighted", "heads", "cache"]
+}

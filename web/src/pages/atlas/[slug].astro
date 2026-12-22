@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+import AtlasLesson from "../../components/atlas/AtlasLesson";
+import atlasData from "../../data/atlas.json";
+import { withBase } from "../../lib/base";
+
+export function getStaticPaths() {
+  return (atlasData.lessons as any[]).map((lesson) => ({
+    params: { slug: lesson.id },
+    props: { lesson },
+  }));
+}
+
+interface Props {
+  lesson: any;
+}
+const { lesson } = Astro.props;
+const lessons = (atlasData.lessons as any[]).map((l) => ({
+  id: l.id,
+  order: l.order,
+  route: l.route,
+  title: l.title,
+}));
+---
+
+<Base title={lesson.title} module={lesson.module} wide={true}>
+  <div class="atlas-page">
+    <div class="atlas-head">
+      <div class="meta-row" style="margin-bottom:8px;">
+        <a class="badge accent" href={withBase("/atlas/")}>Teaching Atlas</a>
+        <span class="badge">FIG. {lesson.concept}</span>
+        <span class="badge">{lesson.module}</span>
+        <span class="badge">约 {lesson.minutes} 分钟</span>
+        <span class="badge">难度 {lesson.difficulty}/3</span>
+      </div>
+      <div class="eyebrow">图解课堂 · {lesson.concept}</div>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(30px,4vw,46px);line-height:1.2;margin:8px 0 8px;">{lesson.title}</h1>
+      <p class="lead" style="max-width:760px;">{lesson.subtitle}。{lesson.summary}</p>
+    </div>
+    <AtlasLesson client:load lesson={lesson} lessons={lessons} />
+  </div>
+</Base>
