@@ -118,5 +118,125 @@
     "dequantize",
     "error",
     "block"
+  ],
+  "norm": [
+    "vector",
+    "measure",
+    "center",
+    "scale",
+    "compare",
+    "result"
+  ],
+  "projection": [
+    "vectors",
+    "project",
+    "residual",
+    "orthogonal",
+    "normalize",
+    "result"
+  ],
+  "systems": [
+    "equations",
+    "eliminate",
+    "pivots",
+    "rank",
+    "nullspace",
+    "solution"
+  ],
+  "iteration": [
+    "start",
+    "update",
+    "residual",
+    "adjust",
+    "converge",
+    "rate"
+  ],
+  "constraint": [
+    "landscape",
+    "constraint",
+    "tangent",
+    "kkt",
+    "optimum",
+    "sensitivity"
+  ],
+  "markov": [
+    "states",
+    "transition",
+    "step",
+    "iterate",
+    "stationary",
+    "mixing"
+  ],
+  "matmul": [
+    "inner",
+    "columns",
+    "rows",
+    "outer",
+    "blocks",
+    "compose"
+  ],
+  "rope": [
+    "pair",
+    "angle",
+    "rotate",
+    "relative",
+    "frequencies",
+    "extrapolate"
+  ],
+  "moe": [
+    "tokens",
+    "router",
+    "scores",
+    "topk",
+    "experts",
+    "combine"
+  ],
+  "sampling": [
+    "logits",
+    "temperature",
+    "softmax",
+    "filter",
+    "sample",
+    "result"
+  ],
+  "backprop": [
+    "forward",
+    "loss",
+    "backward",
+    "chain",
+    "gradient",
+    "update"
+  ],
+  "state": [
+    "input",
+    "state",
+    "update",
+    "output",
+    "scan",
+    "memory"
+  ],
+  "context": [
+    "short",
+    "extrapolate",
+    "scaling",
+    "window",
+    "attention",
+    "budget"
+  ],
+  "pipeline": [
+    "request",
+    "queue",
+    "prefill",
+    "decode",
+    "sample",
+    "stream"
+  ],
+  "scheduling": [
+    "arrive",
+    "batch",
+    "kv",
+    "preempt",
+    "latency",
+    "throughput"
   ]
 }

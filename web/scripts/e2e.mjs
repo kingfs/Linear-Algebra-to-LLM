@@ -126,7 +126,7 @@ try {
   const conceptCount = await page.locator(".km-concept").count();
   if (conceptCount !== 103) throw new Error(`knowledge map expected 103 concepts, got ${conceptCount}`);
   const lessonCount = await page.locator(".lesson-card").count();
-  if (lessonCount !== 22) throw new Error(`atlas expected 22 lessons, got ${lessonCount}`);
+  if (lessonCount !== 61) throw new Error(`atlas expected 61 lessons, got ${lessonCount}`);
   await page.goto(`${BASE}/atlas/dot-product/`, { waitUntil: "networkidle" });
   await page.waitForSelector(".scene", { timeout: 10000 });
   if ((await page.locator(".scene").getAttribute("data-focus")) !== "pair") throw new Error("atlas lesson did not start at pair");
@@ -164,6 +164,20 @@ try {
   await page.waitForTimeout(120);
   if ((await page.locator(".scene").getAttribute("data-focus")) !== "einsum") throw new Error("tensor scene did not reach einsum");
   ok("new linear-algebra and tensor scenes switch focuses");
+
+  await page.goto(`${BASE}/atlas/mamba-ssm/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  if (!(await page.locator(".scene").getAttribute("class"))?.includes("scene--state")) throw new Error("state scene missing");
+  await page.locator(".atlas-dot").last().click();
+  await page.waitForTimeout(120);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "memory") throw new Error("state scene did not reach memory");
+  await page.goto(`${BASE}/atlas/norms-distance/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  if (!(await page.locator(".scene").getAttribute("class"))?.includes("scene--norm")) throw new Error("norm scene missing");
+  await page.locator(".atlas-dot").last().click();
+  await page.waitForTimeout(120);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "result") throw new Error("norm scene did not reach result");
+  ok("new norm and state scenes switch focuses");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });

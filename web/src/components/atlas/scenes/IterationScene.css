@@ -1,0 +1,312 @@
+/* IterationScene —— 幂迭代与共轭梯度：A = [[2,1],[1,2]]，λ₁=3 沿 e₁=(1,1)/√2，λ₂=1；
+   幂迭代 v₀=(2,0) 方向 0°→26.6°→38.7°→42.9°→45°，收敛比 1/3；
+   CG 解 Ax=b（b=(2,0)）x₀=(0,0)→x₁=(1,0)→x*= (4/3,−2/3)，κ=3。
+   所有规则限定在 .scene--iteration 下，颜色只取主题变量。 */
+
+.scene.scene--iteration {
+  background:
+    radial-gradient(88% 78% at 88% 6%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--iteration .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 标题与卡片 ---------- */
+.scene--iteration .it-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  fill: var(--ink-soft);
+}
+.scene--iteration .it-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+.scene--iteration .it-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+  filter: drop-shadow(2px 2px 0 color-mix(in srgb, var(--ink) 8%, transparent));
+}
+.scene--iteration .it-card-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--iteration .it-card-sub {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--iteration .it-divider {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* ---------- 分步图层 ---------- */
+.scene--iteration .it-layer {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--iteration.is-start .it-layer--start,
+.scene--iteration.is-update .it-layer--update,
+.scene--iteration.is-residual .it-layer--residual,
+.scene--iteration.is-adjust .it-layer--adjust,
+.scene--iteration.is-converge .it-layer--converge,
+.scene--iteration.is-rate .it-layer--rate {
+  opacity: 1;
+}
+
+/* ---------- 左图：幂迭代 ---------- */
+.scene--iteration .it-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--iteration .it-axis-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--iteration .it-circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 5;
+  transition: stroke .32s ease, stroke-width .32s ease;
+}
+.scene--iteration.is-adjust .it-circle {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+}
+.scene--iteration.is-converge .it-circle {
+  stroke: var(--accent);
+  opacity: .75;
+}
+.scene--iteration .it-eigenline {
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-dasharray: 7 6;
+  opacity: .85;
+  animation: it-flow 3s linear infinite;
+}
+.scene--iteration .it-eigen-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--iteration .it-origin-dot {
+  fill: var(--ink);
+}
+
+.scene--iteration .it-arrow {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.scene--iteration .it-arrow--accent { stroke: var(--accent); }
+.scene--iteration .it-arrow--sig { stroke: var(--signal); }
+.scene--iteration .it-arrow--sig-mid { stroke: var(--signal); stroke-width: 2.8; opacity: .72; }
+.scene--iteration .it-arrow--sig-strong { stroke: var(--signal); stroke-width: 3.4; }
+.scene--iteration .it-arrow--ghost { stroke: var(--accent); stroke-width: 2; opacity: .32; }
+.scene--iteration .it-arrow--raw { stroke: var(--signal); stroke-width: 2.2; stroke-dasharray: 5 4; opacity: .8; }
+.scene--iteration .it-arrow--accent-ghost {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  opacity: .55;
+}
+
+.scene--iteration .it-point {
+  stroke: var(--bg-elev);
+  stroke-width: 1.5;
+}
+.scene--iteration .it-point--accent { fill: var(--accent); }
+.scene--iteration .it-point--sig { fill: var(--signal); }
+.scene--iteration .it-point--ink { fill: var(--ink); }
+
+.scene--iteration .it-vec-label {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg-elev);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+.scene--iteration .it-vec-label--accent { fill: var(--accent-ink, var(--accent)); }
+.scene--iteration .it-vec-label--sig { fill: var(--signal-strong, var(--signal)); }
+.scene--iteration .it-arc {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.4;
+}
+.scene--iteration .it-arc-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--iteration .it-residual {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.scene--iteration .it-residual-guide {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* ---------- 左图：收敛率衰减条 ---------- */
+.scene--iteration .it-decay-bar {
+  fill: var(--accent);
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: .8;
+}
+.scene--iteration .it-decay-value {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--iteration .it-decay-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 读数字 ---------- */
+.scene--iteration .it-readout {
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  fill: var(--ink-soft);
+}
+.scene--iteration .it-readout--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 650;
+}
+
+/* ---------- 右图：共轭梯度 ---------- */
+.scene--iteration .it-contour {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: stroke .32s ease;
+}
+.scene--iteration .it-contour--inner {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  opacity: .85;
+}
+.scene--iteration.is-rate .it-contour {
+  stroke: var(--accent);
+  opacity: .7;
+}
+.scene--iteration .it-target {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+.scene--iteration .it-target-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3;
+  animation: it-pulse 1.8s ease-in-out infinite;
+}
+.scene--iteration .it-target-label {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--iteration .it-step-arrow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.scene--iteration .it-step-arrow--dim {
+  stroke-width: 2.2;
+  opacity: .42;
+}
+.scene--iteration .it-step-arrow--ghost {
+  stroke-width: 1.8;
+  stroke-dasharray: 5 5;
+  opacity: .32;
+}
+.scene--iteration .it-res-arrow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.scene--iteration .it-res-arrow--dim {
+  stroke-width: 2;
+  opacity: .4;
+}
+.scene--iteration .it-rightangle {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--iteration .it-p1-arrow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.scene--iteration .it-eigaxis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  opacity: .8;
+}
+.scene--iteration .it-geo-note {
+  font-family: var(--font-mono);
+  font-size: 9.6px;
+  fill: var(--ink-faint);
+}
+.scene--iteration .it-geo-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  paint-order: stroke;
+  stroke: var(--bg-elev);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.scene--iteration .it-geo-label--hot {
+  fill: var(--signal-strong, var(--signal));
+}
+
+@keyframes it-flow {
+  to { stroke-dashoffset: -26; }
+}
+@keyframes it-pulse {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--iteration *,
+  .scene--iteration *::before,
+  .scene--iteration *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

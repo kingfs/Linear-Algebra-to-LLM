@@ -1,0 +1,650 @@
+/* SchedulingScene · 调度与并发
+   规则全部限定在 .scene--scheduling 下；颜色只用主题语义变量，明暗主题自动成立。 */
+
+.scene--scheduling {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 88% 6%, color-mix(in srgb, var(--amber) 9%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg));
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+  isolation: isolate;
+}
+
+.scene--scheduling .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--scheduling text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--scheduling .s-title {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.scene--scheduling .s-kicker {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 顶部看板 ---------- */
+.scene--scheduling .s-board-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-board-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-req-tile {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease;
+}
+.scene--scheduling .s-req-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  transition: fill 0.32s ease;
+}
+.scene--scheduling .s-arrow {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+}
+.scene--scheduling .s-queue-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--scheduling .s-box-title {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--scheduling .s-wait-tile {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--scheduling .s-wait-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+.scene--scheduling .s-batch-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--scheduling .s-slot-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--scheduling .s-slot-name {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-slot-req {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+.scene--scheduling .s-kvbar-track {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 0.7;
+}
+.scene--scheduling .s-kvbar-fill {
+  fill: var(--accent);
+  transition: fill 0.32s ease;
+}
+.scene--scheduling .s-preempt-tag {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--scheduling .s-evict-frame {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--scheduling .s-meter-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: stroke 0.32s ease;
+}
+.scene--scheduling .s-wbar-fill {
+  fill: var(--accent);
+  transition: fill 0.32s ease;
+}
+.scene--scheduling .s-meter-value {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  transition: fill 0.32s ease, opacity 0.32s ease;
+}
+.scene--scheduling .s-kv-seg-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--scheduling .s-kvval--preempt {
+  opacity: 0;
+}
+
+/* ---------- 面板通用 ---------- */
+.scene--scheduling .s-panel {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--scheduling .s-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-panel-title {
+  fill: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-subcard {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-section {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.scene--scheduling .s-mono {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.scene--scheduling .s-note {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+.scene--scheduling .s-note--ink {
+  fill: var(--ink-soft);
+}
+.scene--scheduling .s-note--sm {
+  font-size: 9.5px;
+}
+.scene--scheduling .s-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-highlight {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--scheduling .s-highlight--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling .s-highlight--accent {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--scheduling .s-formula-big {
+  fill: var(--accent-ink, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+}
+.scene--scheduling .s-formula-mid {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.scene--scheduling .s-formula {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+/* ---------- arrive ---------- */
+.scene--scheduling .s-dot-run {
+  fill: var(--accent);
+}
+.scene--scheduling .s-dot-wait {
+  fill: var(--signal-soft);
+  stroke: color-mix(in srgb, var(--signal) 55%, var(--line));
+  stroke-width: 0.8;
+}
+.scene--scheduling .s-section {
+  transition: fill 0.32s ease;
+}
+
+/* ---------- batch ---------- */
+.scene--scheduling .s-gantt-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--scheduling .s-gantt-run {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+.scene--scheduling .s-gantt-idle {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.scene--scheduling .s-gantt-new {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--scheduling .s-gantt-join-label {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+/* ---------- kv ---------- */
+.scene--scheduling .s-kv-block {
+  stroke-width: 1.1;
+}
+.scene--scheduling .s-kv-block--big,
+.scene--scheduling .s-kv-block--small {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--scheduling .s-kv-count {
+  fill: var(--accent-ink, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-pool-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+.scene--scheduling .s-pool-block {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-pool-block--used {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+
+/* ---------- preempt ---------- */
+.scene--scheduling .s-state-box {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.scene--scheduling .s-state-box--run {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--scheduling .s-state-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--scheduling .s-state-text--run {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--scheduling .s-bus {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+.scene--scheduling .s-action-box {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.scene--scheduling .s-action-title {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* ---------- latency ---------- */
+.scene--scheduling .s-tl {
+  stroke-width: 1.1;
+}
+.scene--scheduling .s-tl--queue {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.scene--scheduling .s-tl--prefill {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--scheduling .s-tl--decode {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--scheduling .s-tl--detok {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--scheduling .s-tl-label {
+  fill: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--scheduling .s-tl-label--sm {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+.scene--scheduling .s-ttft-line {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+.scene--scheduling .s-tick {
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--scheduling .s-tpot-bracket,
+.scene--scheduling .s-total-bracket {
+  stroke: var(--ink-soft);
+  stroke-width: 1.2;
+}
+.scene--scheduling .s-total-bracket {
+  stroke: var(--line-strong);
+}
+.scene--scheduling .s-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--scheduling .s-hist-bar {
+  fill: color-mix(in srgb, var(--signal) 42%, var(--bg-soft));
+}
+.scene--scheduling .s-hist-mark {
+  stroke: var(--ink-soft);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+.scene--scheduling .s-hist-mark--p95 {
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+.scene--scheduling .s-hist-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-hist-label--p95 {
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- throughput ---------- */
+.scene--scheduling .s-thru-track {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--scheduling .s-thru-fill--32k {
+  fill: var(--amber);
+}
+.scene--scheduling .s-thru-fill--8k {
+  fill: var(--accent);
+}
+.scene--scheduling .s-legend-line {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.scene--scheduling .s-legend-line--accent {
+  stroke: var(--accent);
+}
+.scene--scheduling .s-legend-line--signal {
+  stroke: var(--signal);
+}
+.scene--scheduling .s-legend-line--slo {
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.scene--scheduling .s-legend {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.scene--scheduling .s-goodput {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 35%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.scene--scheduling .s-slo-line {
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+}
+.scene--scheduling .s-slo-drop {
+  stroke: var(--amber);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.scene--scheduling .s-zone-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+.scene--scheduling .s-zone-label--accent {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--scheduling .s-zone-label--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling .s-curve {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene--scheduling .s-curve--throughput {
+  stroke: var(--accent);
+}
+.scene--scheduling .s-curve--tpot {
+  stroke: var(--signal);
+}
+.scene--scheduling .s-axis-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+/* ---------- 6 个 focus：面板切换 ---------- */
+.scene--scheduling.is-arrive .s-panel--arrive,
+.scene--scheduling.is-batch .s-panel--batch,
+.scene--scheduling.is-kv .s-panel--kv,
+.scene--scheduling.is-preempt .s-panel--preempt,
+.scene--scheduling.is-latency .s-panel--latency,
+.scene--scheduling.is-throughput .s-panel--throughput {
+  opacity: 1;
+}
+
+/* ---------- 6 个 focus：顶部看板高亮 ---------- */
+.scene--scheduling .s-arrivals,
+.scene--scheduling .s-wbar,
+.scene--scheduling .s-kvbudget {
+  transition: opacity 0.32s ease;
+}
+
+.scene--scheduling.is-arrive .s-req-tile {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--scheduling.is-arrive .s-req-text {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling.is-arrive .s-queue-bg {
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-arrive .s-wait-tile {
+  animation: s-breathe 2.8s ease-in-out infinite;
+}
+
+.scene--scheduling.is-batch .s-batch-bg {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-batch .s-wbar .s-meter-track {
+  stroke: var(--accent);
+}
+.scene--scheduling.is-batch .s-wbar .s-meter-value {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--scheduling.is-batch .s-kvbudget {
+  opacity: 0.7;
+}
+.scene--scheduling.is-batch .s-wbar-fill {
+  animation: s-fill 2.6s ease-in-out infinite;
+}
+
+.scene--scheduling.is-kv .s-kvbar-fill {
+  fill: var(--signal);
+  animation: s-breathe 2.8s ease-in-out infinite;
+}
+.scene--scheduling.is-kv .s-kvbudget .s-kv-seg-bg {
+  stroke-width: 1.8;
+}
+.scene--scheduling.is-kv .s-kvbudget .s-meter-value {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling.is-kv .s-wbar {
+  opacity: 0.55;
+}
+
+.scene--scheduling.is-preempt .s-preempt-tag,
+.scene--scheduling.is-preempt .s-evict-frame {
+  opacity: 1;
+}
+.scene--scheduling.is-preempt .s-evict-frame {
+  animation: s-breathe 2.2s ease-in-out infinite;
+}
+.scene--scheduling.is-preempt .s-kvval--normal {
+  opacity: 0;
+}
+.scene--scheduling.is-preempt .s-kvval--preempt {
+  opacity: 1;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling.is-preempt .s-kvbudget .s-meter-value {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--scheduling.is-preempt .s-slot--3 .s-slot-bg {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-preempt .s-slot--3 .s-kvbar-fill {
+  fill: var(--amber);
+}
+.scene--scheduling.is-preempt .s-kv-seg--4 .s-kv-seg-bg {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-preempt .s-arrivals,
+.scene--scheduling.is-preempt .s-wbar {
+  opacity: 0.6;
+}
+
+.scene--scheduling.is-latency .s-queue-bg {
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-latency .s-batch-bg {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-latency .s-arrivals {
+  opacity: 0.65;
+}
+
+.scene--scheduling.is-throughput .s-batch-bg {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--scheduling.is-throughput .s-wbar .s-meter-track {
+  stroke: var(--accent);
+}
+.scene--scheduling.is-throughput .s-kvbudget .s-kv-seg-bg {
+  stroke-width: 1.5;
+}
+.scene--scheduling.is-throughput .s-arrivals {
+  opacity: 0.6;
+}
+.scene--scheduling.is-throughput .s-thru-fill--8k {
+  animation: s-fill 2.6s ease-in-out infinite;
+}
+
+/* ---------- 动效 ---------- */
+@keyframes s-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes s-fill {
+  0%, 100% { fill-opacity: 1; }
+  50% { fill-opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--scheduling *,
+  .scene--scheduling *::before,
+  .scene--scheduling *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

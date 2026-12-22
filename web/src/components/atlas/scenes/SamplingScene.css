@@ -1,0 +1,386 @@
+/* SamplingScene —— logits → temperature → softmax → filter → sample → result。
+   全部规则限定在 .scene--sampling 下；颜色只用主题变量与 color-mix。 */
+
+.scene--sampling .scene__svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene--sampling .scene__svg text { font-family: var(--font-sans); }
+
+/* ---------- 标题 / 步骤 / 副标题 ---------- */
+.scene--sampling .smp-head-group {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling.is-logits .smp-head-group--logits,
+.scene--sampling.is-temperature .smp-head-group--temperature,
+.scene--sampling.is-softmax .smp-head-group--softmax,
+.scene--sampling.is-filter .smp-head-group--filter,
+.scene--sampling.is-sample .smp-head-group--sample,
+.scene--sampling.is-result .smp-head-group--result {
+  opacity: 1;
+}
+.scene--sampling .smp-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+.scene--sampling .smp-step {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+.scene--sampling .smp-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 候选行 ---------- */
+.scene--sampling .smp-row {
+  transition: opacity .32s ease;
+}
+.scene--sampling .smp-token-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--sampling .smp-token-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+  transition: fill .32s ease;
+}
+.scene--sampling .smp-bar-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--sampling .smp-bar {
+  fill: var(--accent);
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: 1;
+  transition: fill .32s ease, stroke .32s ease;
+}
+.scene--sampling .smp-value {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+
+/* 温度阶段：缩放后的分数用琥珀色区分 */
+.scene--sampling.is-temperature .smp-bar {
+  fill: var(--amber);
+  stroke: var(--amber);
+}
+.scene--sampling.is-temperature .smp-value { fill: var(--ink); }
+
+/* 截断后的保留行 / 被截断行 / 被抽中行 */
+.scene--sampling .smp-row--cut { opacity: .34; }
+.scene--sampling .smp-row--cut .smp-bar {
+  fill: var(--ink-faint);
+  stroke: var(--ink-faint);
+}
+.scene--sampling .smp-row--cut .smp-token-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+}
+.scene--sampling .smp-row--cut .smp-token-text { fill: var(--ink-faint); }
+.scene--sampling .smp-row--cut .smp-value { fill: var(--ink-faint); }
+
+.scene--sampling .smp-row--kept .smp-bar {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+}
+.scene--sampling .smp-row--kept .smp-token-bg {
+  fill: var(--bg-elev);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.scene--sampling .smp-row--kept .smp-value { fill: var(--signal-strong, var(--signal)); }
+
+.scene--sampling .smp-row--pick .smp-token-bg {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 2;
+}
+.scene--sampling .smp-row--pick .smp-token-text { fill: var(--on-accent); }
+.scene--sampling .smp-row--pick .smp-bar {
+  fill: var(--signal-strong, var(--signal));
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 1.4;
+}
+.scene--sampling .smp-row--pick .smp-value { fill: var(--signal-strong, var(--signal)); }
+
+/* 结果步：锁定抽中的 猫，另一行退回中性色并变淡 */
+.scene--sampling.is-result .smp-row--kept:not(.smp-row--pick) { opacity: .5; }
+.scene--sampling.is-result .smp-row--kept:not(.smp-row--pick) .smp-bar {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+/* 结果徽标 */
+.scene--sampling .smp-next {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling.is-result .smp-next { opacity: 1; }
+.scene--sampling .smp-next-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+.scene--sampling .smp-next-text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 概率轴 / 刻度说明 ---------- */
+.scene--sampling .smp-axis-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--sampling .smp-axis-tick { stroke: var(--line-strong); stroke-width: 1.2; }
+.scene--sampling .smp-axis-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--sampling .smp-prob-axis {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling.is-softmax .smp-prob-axis,
+.scene--sampling.is-filter .smp-prob-axis,
+.scene--sampling.is-sample .smp-prob-axis,
+.scene--sampling.is-result .smp-prob-axis {
+  opacity: 1;
+}
+.scene--sampling .smp-axis-note {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling.is-logits .smp-axis-note--logits,
+.scene--sampling.is-temperature .smp-axis-note--temp {
+  opacity: 1;
+}
+
+/* ---------- 右侧说明面板 ---------- */
+.scene--sampling .smp-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--sampling .smp-panel-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--sampling .smp-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-faint);
+}
+.scene--sampling .smp-panel-rule { stroke: var(--line); stroke-width: 1; }
+.scene--sampling .smp-panel {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling .smp-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--sampling .smp-panel-big {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--sampling .smp-panel-line {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--sampling .smp-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--sampling.is-logits .smp-panel--logits,
+.scene--sampling.is-temperature .smp-panel--temperature,
+.scene--sampling.is-softmax .smp-panel--softmax,
+.scene--sampling.is-filter .smp-panel--filter,
+.scene--sampling.is-sample .smp-panel--sample,
+.scene--sampling.is-result .smp-panel--result {
+  opacity: 1;
+}
+
+/* ---------- 底部控件舞台 ---------- */
+.scene--sampling .smp-widget-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--sampling .smp-widget {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--sampling.is-logits .smp-widget--logits,
+.scene--sampling.is-temperature .smp-widget--temperature,
+.scene--sampling.is-softmax .smp-widget--softmax,
+.scene--sampling.is-filter .smp-widget--filter,
+.scene--sampling.is-sample .smp-widget--sample,
+.scene--sampling.is-result .smp-widget--result {
+  opacity: 1;
+}
+.scene--sampling .smp-w-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--sampling .smp-w-big {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--sampling .smp-w-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink);
+}
+.scene--sampling .smp-w-text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--sampling .smp-card-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--sampling .smp-card-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* 温度滑杆 */
+.scene--sampling .smp-rail {
+  stroke: var(--line-strong);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.scene--sampling .smp-tick {
+  stroke: var(--ink-faint);
+  stroke-width: 1.4;
+}
+.scene--sampling .smp-knob {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 2.5;
+}
+.scene--sampling .smp-slider-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* softmax 堆叠概率条 */
+.scene--sampling .smp-stack-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--sampling .smp-stack-seg--cat { fill: var(--signal); }
+.scene--sampling .smp-stack-seg--dog { fill: var(--accent); }
+.scene--sampling .smp-stack-seg--fish { fill: var(--ink-faint); }
+
+/* 采样区间与指针 */
+.scene--sampling .smp-seg {
+  stroke: var(--bg-elev);
+  stroke-width: 1.5;
+}
+.scene--sampling .smp-seg--cat { fill: var(--signal); }
+.scene--sampling .smp-seg--dog { fill: var(--accent); }
+.scene--sampling .smp-seg-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+.scene--sampling .smp-needle {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-dasharray: 4 3;
+}
+.scene--sampling .smp-needle-dot {
+  fill: var(--ink);
+  stroke: var(--bg-elev);
+  stroke-width: 2;
+}
+.scene--sampling .smp-needle-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--sampling .smp-result-big {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* 结果序列芯片 */
+.scene--sampling .smp-seq-chip {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--sampling .smp-seq-chip--pick {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 2;
+}
+.scene--sampling .smp-seq-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--sampling .smp-seq-text--pick { fill: var(--on-accent); }
+.scene--sampling .smp-seq-arrow {
+  stroke: var(--signal);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* ---------- 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .scene--sampling *,
+  .scene--sampling *::before,
+  .scene--sampling *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

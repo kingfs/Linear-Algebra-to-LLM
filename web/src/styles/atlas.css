@@ -545,3 +545,9 @@
   overflow-y: hidden;
   max-width: 100%;
 }
+
+.scene--distribution .dist-result--gaussian { display: none; }
+.scene--distribution .dist-gauss-ring { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.scene--distribution.dist-mode-gaussian .dist-result--gaussian { display: inline; }
+.scene--distribution.dist-mode-gaussian .dist-result--pca,
+.scene--distribution.dist-mode-gaussian .dist-result--whiten { display: none; }

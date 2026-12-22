@@ -1,0 +1,442 @@
+/* MoeScene —— MoE 路由：tokens → router → scores → topk → experts → combine。
+   全部规则限定在 .scene--moe 下；颜色只用主题变量与 color-mix，不写死明暗色值。 */
+
+.scene--moe .scene__svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene--moe .scene__svg text { font-family: var(--font-sans); }
+
+/* ---------- 标题与步骤 ---------- */
+.scene--moe .moe-head-group {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-tokens .moe-head-group--tokens,
+.scene--moe.is-router .moe-head-group--router,
+.scene--moe.is-scores .moe-head-group--scores,
+.scene--moe.is-topk .moe-head-group--topk,
+.scene--moe.is-experts .moe-head-group--experts,
+.scene--moe.is-combine .moe-head-group--combine {
+  opacity: 1;
+}
+.scene--moe .moe-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  fill: var(--ink-soft);
+}
+.scene--moe .moe-step {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+
+/* ---------- Token 批 ---------- */
+.scene--moe .moe-token {
+  opacity: .78;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-token-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--moe .moe-token-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--moe.is-tokens .moe-token { opacity: 1; }
+.scene--moe.is-tokens .moe-token-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--moe.is-tokens .moe-token--x1 .moe-token-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 2.2;
+}
+.scene--moe.is-tokens .moe-token-text { fill: var(--accent-ink, var(--accent)); }
+.scene--moe.is-tokens .moe-token--x1 .moe-token-text { fill: var(--signal-strong, var(--signal)); }
+.scene--moe.is-router .moe-token { opacity: .95; }
+.scene--moe.is-router .moe-token--x1 .moe-token-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--moe.is-scores .moe-token { opacity: .8; }
+.scene--moe.is-topk .moe-token { opacity: .72; }
+.scene--moe.is-experts .moe-token { opacity: .55; }
+.scene--moe.is-combine .moe-token { opacity: .5; }
+.scene--moe .moe-track {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--signal-strong, var(--signal));
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-tokens .moe-track { opacity: 1; }
+
+/* ---------- 路由器与连接线 ---------- */
+.scene--moe .moe-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-tokens .moe-flow--router,
+.scene--moe.is-router .moe-flow--router { opacity: 1; }
+.scene--moe.is-scores .moe-flow--router { opacity: .55; }
+
+.scene--moe .moe-router {
+  opacity: .55;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-router-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--moe .moe-router-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--moe .moe-router-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+  transition: fill .32s ease;
+}
+.scene--moe.is-tokens .moe-router { opacity: .8; }
+.scene--moe.is-router .moe-router { opacity: 1; }
+.scene--moe.is-router .moe-router-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.scene--moe.is-router .moe-router-title { fill: var(--accent-ink, var(--accent)); }
+.scene--moe.is-router .moe-router-sub { fill: var(--ink); }
+.scene--moe.is-scores .moe-router { opacity: .95; }
+.scene--moe.is-scores .moe-router-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--moe.is-scores .moe-router-title { fill: var(--accent-ink, var(--accent)); }
+.scene--moe.is-topk .moe-router { opacity: .78; }
+.scene--moe.is-experts .moe-router { opacity: .55; }
+.scene--moe.is-combine .moe-router { opacity: .5; }
+
+/* 路由扇出 */
+.scene--moe .moe-fan {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  fill: none;
+  opacity: 0;
+  transition: opacity .32s ease, stroke .32s ease;
+}
+.scene--moe.is-router .moe-fan { opacity: .95; stroke: var(--accent); }
+.scene--moe.is-scores .moe-fan { opacity: .9; }
+.scene--moe.is-topk .moe-fan { opacity: 1; }
+.scene--moe.is-topk .moe-fan--keep { stroke: var(--signal); stroke-width: 1.8; }
+.scene--moe.is-topk .moe-fan--drop { opacity: .55; }
+
+/* ---------- 每个专家一列：分数柱 ---------- */
+.scene--moe .moe-expert-col {
+  opacity: .55;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-col-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--moe .moe-col-score {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+  transition: fill .32s ease;
+}
+.scene--moe .moe-bar {
+  fill: var(--accent);
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: 1;
+  transition: fill .32s ease, stroke .32s ease;
+}
+.scene--moe .moe-bar--neg {
+  fill: var(--ink-faint);
+  stroke: var(--ink-faint);
+}
+.scene--moe .moe-zero {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--moe .moe-axis-note {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--moe .moe-axis-note--dim { opacity: .7; }
+
+.scene--moe.is-tokens .moe-expert-col { opacity: .38; }
+.scene--moe.is-router .moe-expert-col { opacity: .5; }
+.scene--moe.is-scores .moe-expert-col { opacity: .95; }
+.scene--moe.is-topk .moe-expert-col,
+.scene--moe.is-experts .moe-expert-col,
+.scene--moe.is-combine .moe-expert-col { opacity: 1; }
+
+.scene--moe.is-scores .moe-bar {
+  stroke-width: 1.4;
+}
+.scene--moe.is-scores .moe-col-label { fill: var(--ink); }
+.scene--moe.is-scores .moe-col-score { fill: var(--accent-ink, var(--accent)); }
+
+.scene--moe.is-topk .moe-col--dropped,
+.scene--moe.is-experts .moe-col--dropped,
+.scene--moe.is-combine .moe-col--dropped { opacity: .42; }
+
+.scene--moe.is-topk .moe-col--kept .moe-bar,
+.scene--moe.is-experts .moe-col--kept .moe-bar,
+.scene--moe.is-combine .moe-col--kept .moe-bar {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+}
+.scene--moe.is-topk .moe-col--kept .moe-col-label,
+.scene--moe.is-experts .moe-col--kept .moe-col-label,
+.scene--moe.is-combine .moe-col--kept .moe-col-label {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--moe.is-topk .moe-col--kept .moe-col-score,
+.scene--moe.is-experts .moe-col--kept .moe-col-score,
+.scene--moe.is-combine .moe-col--kept .moe-col-score {
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* 门控权重 / 跳过标签 */
+.scene--moe .moe-weight {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-weight--skip { fill: var(--ink-faint); }
+.scene--moe.is-topk .moe-weight,
+.scene--moe.is-experts .moe-weight,
+.scene--moe.is-combine .moe-weight { opacity: 1; }
+
+/* 分数柱 → 专家盒的箭头 */
+.scene--moe .moe-route {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-route--on { stroke: var(--signal); }
+.scene--moe .moe-route--off {
+  stroke: var(--ink-faint);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+}
+.scene--moe.is-topk .moe-route--on,
+.scene--moe.is-experts .moe-route--on,
+.scene--moe.is-combine .moe-route--on { opacity: 1; }
+.scene--moe.is-topk .moe-route--off { opacity: .8; }
+
+/* ---------- 专家盒 ---------- */
+.scene--moe .moe-exp {
+  opacity: .45;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-exp-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--moe .moe-exp-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--moe .moe-exp-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-faint);
+}
+.scene--moe .moe-run-dot {
+  fill: var(--signal);
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-tokens .moe-exp { opacity: .4; }
+.scene--moe.is-router .moe-exp { opacity: .45; }
+.scene--moe.is-scores .moe-exp { opacity: .55; }
+.scene--moe.is-topk .moe-exp,
+.scene--moe.is-experts .moe-exp,
+.scene--moe.is-combine .moe-exp { opacity: 1; }
+.scene--moe.is-topk .moe-exp--off { opacity: .48; }
+.scene--moe.is-experts .moe-exp--off,
+.scene--moe.is-combine .moe-exp--off { opacity: .32; }
+
+.scene--moe.is-topk .moe-exp--on .moe-exp-bg {
+  fill: var(--bg-elev);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--moe.is-topk .moe-exp--on .moe-exp-label { fill: var(--signal-strong, var(--signal)); }
+.scene--moe.is-experts .moe-exp--on .moe-exp-bg,
+.scene--moe.is-combine .moe-exp--on .moe-exp-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 2.2;
+}
+.scene--moe.is-experts .moe-exp--on .moe-exp-label,
+.scene--moe.is-combine .moe-exp--on .moe-exp-label {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--moe.is-experts .moe-run-dot,
+.scene--moe.is-combine .moe-run-dot { opacity: 1; }
+.scene--moe.is-experts .moe-run-dot {
+  animation: moe-pulse 1.4s ease-in-out infinite;
+}
+
+/* ---------- 合并 ---------- */
+.scene--moe .moe-merge {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-combine .moe-merge { opacity: 1; }
+
+.scene--moe .moe-combine {
+  opacity: .42;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-combine-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--moe .moe-combine-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--moe .moe-combine-generic { transition: opacity .32s ease; }
+.scene--moe .moe-combine-numeric {
+  fill: var(--signal-strong, var(--signal));
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe.is-tokens .moe-combine { opacity: .34; }
+.scene--moe.is-router .moe-combine { opacity: .42; }
+.scene--moe.is-scores .moe-combine { opacity: .5; }
+.scene--moe.is-topk .moe-combine { opacity: .68; }
+.scene--moe.is-experts .moe-combine { opacity: .82; }
+.scene--moe.is-combine .moe-combine { opacity: 1; }
+.scene--moe.is-combine .moe-combine-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--moe.is-combine .moe-combine-generic { opacity: 0; }
+.scene--moe.is-combine .moe-combine-numeric { opacity: 1; }
+
+/* ---------- 右侧说明面板 ---------- */
+.scene--moe .moe-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--moe .moe-panel-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--moe .moe-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--moe .moe-panel-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--moe .moe-panel {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--moe .moe-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--moe .moe-panel-big {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--moe .moe-panel-line {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--moe .moe-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--moe.is-tokens .moe-panel--tokens,
+.scene--moe.is-router .moe-panel--router,
+.scene--moe.is-scores .moe-panel--scores,
+.scene--moe.is-topk .moe-panel--topk,
+.scene--moe.is-experts .moe-panel--experts,
+.scene--moe.is-combine .moe-panel--combine {
+  opacity: 1;
+}
+
+/* ---------- 动效与降级 ---------- */
+@keyframes moe-pulse {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--moe *,
+  .scene--moe *::before,
+  .scene--moe *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,544 @@
+/* ContextScene · 长上下文外推
+   规则全部限定在 .scene--context 下；颜色只用主题语义变量，明暗主题自动成立。 */
+
+.scene--context {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 88% 6%, color-mix(in srgb, var(--signal) 8%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg));
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+  isolation: isolate;
+}
+
+.scene--context .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--context text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--context .ctx-title {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.scene--context .ctx-kicker {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 顶部位置轴 ---------- */
+.scene--context .ctx-top-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--context .ctx-top-title {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.scene--context .ctx-top-target {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.scene--context .ctx-train-zone {
+  fill: var(--accent-soft);
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease, opacity 0.32s ease;
+}
+.scene--context .ctx-ood-zone {
+  fill: color-mix(in srgb, var(--line) 55%, transparent);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease, opacity 0.32s ease;
+}
+.scene--context .ctx-ruler {
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+}
+.scene--context .ctx-train-dot {
+  fill: var(--accent);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+  transition: fill 0.32s ease;
+}
+.scene--context .ctx-ood-dot {
+  fill: var(--ink-faint);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+  transition: fill 0.32s ease;
+}
+.scene--context .ctx-boundary {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  transition: stroke 0.32s ease;
+}
+.scene--context .ctx-boundary-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.scene--context .ctx-pos-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.scene--context .ctx-zone-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  transition: opacity 0.32s ease;
+}
+.scene--context .ctx-zone-label--seen {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--context .ctx-zone-label--ood {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--context .ctx-top-oodmark,
+.scene--context .ctx-top-compress,
+.scene--context .ctx-top-window,
+.scene--context .ctx-top-cost {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--context .ctx-window-box {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.scene--context .ctx-cost-tag {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ---------- 面板通用 ---------- */
+.scene--context .ctx-panel {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--context .ctx-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--context .ctx-subcard {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--context .ctx-panel-title {
+  fill: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.scene--context .ctx-section {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.scene--context .ctx-mini-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.scene--context .ctx-mono {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.scene--context .ctx-note {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+.scene--context .ctx-note--ink {
+  fill: var(--ink-soft);
+}
+.scene--context .ctx-highlight {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--context .ctx-highlight--accent {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--context .ctx-highlight--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--context .ctx-axis-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+.scene--context .ctx-axis-label--ood {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--context .ctx-axis-label--signal {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.scene--context .ctx-axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.2;
+}
+.scene--context .ctx-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--context .ctx-legend {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+.scene--context .ctx-pill {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+/* ---------- 矩阵格子与条 ---------- */
+.scene--context .ctx-cell {
+  stroke-width: 0.9;
+  transition: fill 0.32s ease, stroke 0.32s ease, opacity 0.32s ease;
+}
+.scene--context .ctx-cell--seen {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--context .ctx-cell--unseen {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--context .ctx-cell--future {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+}
+.scene--context .ctx-cell--masked {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--context .ctx-bar-seen-track {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.scene--context .ctx-bar-ood-track {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--context .ctx-bar-tick {
+  stroke: var(--bg-elev);
+  stroke-width: 1.2;
+}
+.scene--context .ctx-bar-zone-seen {
+  fill: var(--accent-soft);
+}
+.scene--context .ctx-bar-zone-ood {
+  fill: color-mix(in srgb, var(--signal-soft) 65%, transparent);
+}
+.scene--context .ctx-att-bar {
+  transition: fill 0.32s ease, opacity 0.32s ease;
+}
+.scene--context .ctx-att-bar--seen {
+  fill: var(--accent);
+}
+.scene--context .ctx-att-bar--ood {
+  fill: var(--signal);
+}
+.scene--context .ctx-att-divider {
+  stroke: var(--signal);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 4;
+}
+
+/* ---------- 缩放映射 ---------- */
+.scene--context .ctx-map-axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+}
+.scene--context .ctx-map-tick {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--context .ctx-map-arrow {
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.scene--context .ctx-method-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--context .ctx-method-name {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scene--context .ctx-method-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.scene--context .ctx-method-cost {
+  fill: var(--ink-soft);
+  font-size: 9.5px;
+}
+.scene--context .ctx-dot-accent {
+  fill: var(--accent);
+}
+.scene--context .ctx-dot-signal {
+  fill: var(--signal);
+}
+
+/* ---------- 滑动窗口 ---------- */
+.scene--context .ctx-tok {
+  stroke-width: 1.2;
+  transition: fill 0.32s ease, stroke 0.32s ease, opacity 0.32s ease;
+}
+.scene--context .ctx-tok--out {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  opacity: 0.5;
+}
+.scene--context .ctx-tok--in {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--context .ctx-tok--q {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--context .ctx-tok-stem {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--context .ctx-window-bracket {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+.scene--context .ctx-window-bracket--in {
+  stroke: var(--accent);
+}
+
+/* ---------- 预算 ---------- */
+.scene--context .ctx-mem-weight {
+  fill: var(--ink-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--context .ctx-mem-kv {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.scene--context .ctx-mem-other {
+  fill: var(--line-strong);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--context .ctx-stat-card {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--context .ctx-stat-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--context .ctx-stat-big {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.scene--context .ctx-stat-value {
+  fill: var(--accent-ink, var(--accent));
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scene--context .ctx-stat-tag {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.scene--context .ctx-stat-tag--accent {
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* ---------- 6 个 focus 状态 ---------- */
+
+/* 1. short：训练窗口内全部见过 */
+.scene--context.is-short .ctx-panel--short {
+  opacity: 1;
+}
+.scene--context.is-short .ctx-ood-zone {
+  fill: color-mix(in srgb, var(--line) 28%, transparent);
+  stroke: var(--line);
+}
+.scene--context.is-short .ctx-boundary {
+  stroke: var(--line-strong);
+}
+
+/* 2. extrapolate：越过 4k 进入未见区 */
+.scene--context.is-extrapolate .ctx-panel--extrapolate {
+  opacity: 1;
+}
+.scene--context.is-extrapolate .ctx-ood-zone {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-dasharray: 6 4;
+}
+.scene--context.is-extrapolate .ctx-ood-dot {
+  fill: var(--signal);
+}
+.scene--context.is-extrapolate .ctx-boundary {
+  stroke: var(--signal);
+}
+.scene--context.is-extrapolate .ctx-boundary-label {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--context.is-extrapolate .ctx-top-oodmark {
+  opacity: 1;
+}
+.scene--context.is-extrapolate .ctx-ood-dot {
+  animation: ctx-pulse 2.8s ease-in-out infinite;
+}
+.scene--context.is-extrapolate .ctx-boundary {
+  animation: ctx-dash 2.4s linear infinite;
+}
+
+/* 3. scaling：全部位置压回训练范围 */
+.scene--context.is-scaling .ctx-panel--scaling {
+  opacity: 1;
+}
+.scene--context.is-scaling .ctx-ood-zone {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 5 4;
+}
+.scene--context.is-scaling .ctx-ood-dot {
+  fill: var(--accent);
+}
+.scene--context.is-scaling .ctx-train-dot {
+  fill: var(--accent);
+}
+.scene--context.is-scaling .ctx-top-compress {
+  opacity: 1;
+}
+.scene--context.is-scaling .ctx-boundary {
+  stroke: var(--accent);
+}
+
+/* 4. window：只保留窗口内的交互 */
+.scene--context.is-window .ctx-panel--window {
+  opacity: 1;
+}
+.scene--context.is-window .ctx-ood-zone {
+  fill: color-mix(in srgb, var(--line) 30%, transparent);
+  stroke: var(--line);
+}
+.scene--context.is-window .ctx-ood-dot {
+  fill: var(--ink-faint);
+}
+.scene--context.is-window .ctx-top-window {
+  opacity: 1;
+}
+.scene--context.is-window .ctx-boundary {
+  stroke: var(--line-strong);
+}
+.scene--context.is-window .ctx-window-box {
+  animation: ctx-breathe 3s ease-in-out infinite;
+}
+
+/* 5. attention：外推后的注意力分布 */
+.scene--context.is-attention .ctx-panel--attention {
+  opacity: 1;
+}
+.scene--context.is-attention .ctx-ood-zone {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--context.is-attention .ctx-ood-dot {
+  fill: var(--signal);
+  animation: ctx-pulse 2.8s ease-in-out infinite;
+}
+.scene--context.is-attention .ctx-top-oodmark {
+  opacity: 1;
+}
+.scene--context.is-attention .ctx-boundary {
+  stroke: var(--signal);
+}
+
+/* 6. budget：上下文预算与显存 */
+.scene--context.is-budget .ctx-panel--budget {
+  opacity: 1;
+}
+.scene--context.is-budget .ctx-ood-zone {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.scene--context.is-budget .ctx-ood-dot {
+  fill: var(--amber);
+}
+.scene--context.is-budget .ctx-boundary {
+  stroke: var(--amber);
+}
+.scene--context.is-budget .ctx-top-cost {
+  opacity: 1;
+}
+
+/* ---------- 动效 ---------- */
+@keyframes ctx-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes ctx-breathe {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+@keyframes ctx-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--context *,
+  .scene--context *::before,
+  .scene--context *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

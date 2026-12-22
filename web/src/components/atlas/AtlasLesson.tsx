@@ -17,6 +17,21 @@ import DeterminantScene from "./scenes/DeterminantScene";
 import EigenScene from "./scenes/EigenScene";
 import ComputeScene from "./scenes/ComputeScene";
 import QuantScene from "./scenes/QuantScene";
+import NormScene from "./scenes/NormScene";
+import ProjectionScene from "./scenes/ProjectionScene";
+import SystemsScene from "./scenes/SystemsScene";
+import IterationScene from "./scenes/IterationScene";
+import ConstraintScene from "./scenes/ConstraintScene";
+import MarkovScene from "./scenes/MarkovScene";
+import MatMulScene from "./scenes/MatMulScene";
+import RopeScene from "./scenes/RopeScene";
+import MoeScene from "./scenes/MoeScene";
+import SamplingScene from "./scenes/SamplingScene";
+import BackpropScene from "./scenes/BackpropScene";
+import StateScene from "./scenes/StateScene";
+import ContextScene from "./scenes/ContextScene";
+import PipelineScene from "./scenes/PipelineScene";
+import SchedulingScene from "./scenes/SchedulingScene";
 
 export type AtlasStep = { focus: string; title: string; body: string; note: string };
 export type AtlasCheck = { prompt: string; options: string[]; answer: number; explanation: string };
@@ -56,6 +71,21 @@ const SCENES: Record<string, typeof VectorScene> = {
   eigen: EigenScene,
   compute: ComputeScene,
   quant: QuantScene,
+  norm: NormScene,
+  projection: ProjectionScene,
+  systems: SystemsScene,
+  iteration: IterationScene,
+  constraint: ConstraintScene,
+  markov: MarkovScene,
+  matmul: MatMulScene,
+  rope: RopeScene,
+  moe: MoeScene,
+  sampling: SamplingScene,
+  backprop: BackpropScene,
+  state: StateScene,
+  context: ContextScene,
+  pipeline: PipelineScene,
+  scheduling: SchedulingScene,
 };
 
 const SCENE_LABELS: Record<string, string> = {
@@ -74,6 +104,21 @@ const SCENE_LABELS: Record<string, string> = {
   eigen: "特征值 / 方向",
   compute: "GEMM / 算力",
   quant: "量化 / 尺度",
+  norm: "范数 / 归一化",
+  projection: "投影 / 正交化",
+  systems: "方程组 / 消元",
+  iteration: "迭代 / 收敛",
+  constraint: "约束优化",
+  markov: "马尔可夫链",
+  matmul: "矩阵乘法",
+  rope: "位置编码 / RoPE",
+  moe: "MoE 路由",
+  sampling: "采样",
+  backprop: "反向传播",
+  state: "状态 / 循环",
+  context: "长上下文",
+  pipeline: "推理管线",
+  scheduling: "调度 / 并发",
 };
 
 export default function AtlasLesson({

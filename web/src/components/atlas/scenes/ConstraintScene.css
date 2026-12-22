@@ -1,0 +1,472 @@
+/* ConstraintScene —— 约束优化：min x²+y² s.t. x+y ≥ 1。
+   所有规则限定在 .scene--constraint 下，颜色只取主题变量。 */
+
+.scene--constraint {
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--signal) 10%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--constraint .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--constraint .scene-svg text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--constraint .cst-headline {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+  letter-spacing: 0.01em;
+}
+.scene--constraint .cst-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 坐标轴与等高线 ---------- */
+.scene--constraint .cst-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--constraint .cst-axis-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-faint);
+}
+.scene--constraint .cst-contours {
+  transition: opacity 0.32s ease;
+}
+.scene--constraint .cst-contour {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+}
+.scene--constraint .cst-contour-hl {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.8;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-tangent .cst-contour-hl,
+.scene--constraint.is-kkt .cst-contour-hl,
+.scene--constraint.is-optimum .cst-contour-hl {
+  opacity: 1;
+}
+
+/* ---------- 可行域与约束线 ---------- */
+.scene--constraint .cst-feasible {
+  fill: color-mix(in srgb, var(--accent) 13%, transparent);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint .cst-boundary,
+.scene--constraint .cst-constraint-layer {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-constraint .cst-feasible,
+.scene--constraint.is-tangent .cst-feasible,
+.scene--constraint.is-kkt .cst-feasible,
+.scene--constraint.is-optimum .cst-feasible,
+.scene--constraint.is-sensitivity .cst-feasible {
+  opacity: 1;
+}
+.scene--constraint.is-constraint .cst-boundary,
+.scene--constraint.is-tangent .cst-boundary,
+.scene--constraint.is-kkt .cst-boundary,
+.scene--constraint.is-optimum .cst-boundary,
+.scene--constraint.is-sensitivity .cst-boundary,
+.scene--constraint.is-constraint .cst-constraint-layer,
+.scene--constraint.is-tangent .cst-constraint-layer,
+.scene--constraint.is-kkt .cst-constraint-layer,
+.scene--constraint.is-optimum .cst-constraint-layer,
+.scene--constraint.is-sensitivity .cst-constraint-layer {
+  opacity: 1;
+}
+.scene--constraint.is-sensitivity .cst-feasible {
+  opacity: 0.45;
+}
+.scene--constraint.is-sensitivity .cst-line-label--base {
+  opacity: 0;
+}
+.scene--constraint.is-sensitivity .cst-contours {
+  opacity: 0.28;
+}
+.scene--constraint .cst-boundary-line {
+  stroke: var(--ink-soft);
+  stroke-width: 2.2;
+  fill: none;
+}
+.scene--constraint .cst-line-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+.scene--constraint .cst-line-label--acc {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--constraint .cst-line-label--sig {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-sens-pill {
+  fill: var(--bg-elev);
+  stroke-width: 1.2;
+}
+.scene--constraint .cst-sens-pill--acc {
+  stroke: var(--accent);
+}
+.scene--constraint .cst-sens-pill--sig {
+  stroke: var(--signal);
+}
+.scene--constraint .cst-sens-pill--base {
+  stroke: var(--line-strong);
+}
+.scene--constraint .cst-sens-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--constraint .cst-sens-label--acc {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--constraint .cst-sens-label--sig {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-sens-label--base {
+  fill: var(--ink-soft);
+}
+.scene--constraint .cst-feasible-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* ---------- 无约束最优点 ---------- */
+.scene--constraint .cst-origin-dot {
+  fill: var(--ink-soft);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+  transition: fill 0.32s ease;
+}
+.scene--constraint .cst-origin-glow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-landscape .cst-origin-glow {
+  opacity: 1;
+  animation: cst-pulse 1.9s ease-in-out infinite;
+}
+.scene--constraint.is-landscape .cst-origin-dot {
+  fill: var(--signal);
+}
+.scene--constraint .cst-origin-o {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-faint);
+}
+.scene--constraint .cst-origin-note {
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+
+/* ---------- 相切视角 ---------- */
+.scene--constraint .cst-tangent {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-tangent .cst-tangent {
+  opacity: 1;
+}
+.scene--constraint .cst-a-dot {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.5;
+}
+.scene--constraint .cst-note-text {
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--constraint .cst-walk-arrow {
+  stroke: var(--signal);
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--constraint .cst-tangent-line {
+  stroke: var(--signal);
+  stroke-width: 2.6;
+  stroke-dasharray: 8 5;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--constraint .cst-right-angle {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+
+/* ---------- 梯度 ---------- */
+.scene--constraint .cst-grad-f,
+.scene--constraint .cst-grad-h {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-tangent .cst-grad-f,
+.scene--constraint.is-kkt .cst-grad-f {
+  opacity: 1;
+}
+.scene--constraint.is-kkt .cst-grad-h {
+  opacity: 1;
+}
+.scene--constraint .cst-grad-arrow {
+  stroke: var(--signal);
+  stroke-width: 2.8;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--constraint .cst-grad-arrow--acc {
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+}
+.scene--constraint .cst-grad-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-grad-label--acc {
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* ---------- 最优点 ---------- */
+.scene--constraint .cst-xstar {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-tangent .cst-xstar,
+.scene--constraint.is-kkt .cst-xstar,
+.scene--constraint.is-optimum .cst-xstar,
+.scene--constraint.is-sensitivity .cst-xstar {
+  opacity: 1;
+}
+.scene--constraint .cst-opt-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-optimum .cst-opt-ring {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cst-ring 2s ease-in-out infinite;
+}
+.scene--constraint .cst-opt-dot {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.8;
+}
+.scene--constraint .cst-opt-extra {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-optimum .cst-opt-extra--optimum,
+.scene--constraint.is-kkt .cst-opt-extra--kkt {
+  opacity: 1;
+}
+.scene--constraint .cst-badge {
+  fill: var(--bg-elev);
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+.scene--constraint .cst-badge-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-badge-line {
+  stroke: var(--signal);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.scene--constraint .cst-dist-line {
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 5;
+  fill: none;
+}
+
+/* ---------- 灵敏度 ---------- */
+.scene--constraint .cst-sens {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-sensitivity .cst-sens {
+  opacity: 1;
+}
+.scene--constraint .cst-line-b08 {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 7 6;
+  fill: none;
+}
+.scene--constraint .cst-line-b12 {
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-dasharray: 7 6;
+  fill: none;
+}
+.scene--constraint .cst-pt-b08 {
+  fill: var(--accent);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+.scene--constraint .cst-pt-b12 {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+.scene--constraint .cst-sens-arrow {
+  stroke: var(--signal);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--constraint .cst-mini {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--constraint.is-sensitivity .cst-mini {
+  opacity: 1;
+}
+.scene--constraint .cst-mini-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--constraint .cst-mini-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--constraint .cst-mini-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--constraint .cst-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene--constraint .cst-mini-tangent {
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
+.scene--constraint .cst-mini-tick {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 右侧面板 ---------- */
+.scene--constraint .cst-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--constraint .cst-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-panel-formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--constraint .cst-panel-formula--soft {
+  font-weight: 500;
+  fill: var(--ink-soft);
+}
+.scene--constraint .cst-panel-divider {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--constraint .cst-p-line {
+  font-size: 12px;
+  fill: var(--ink-soft);
+}
+.scene--constraint .cst-p-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--constraint .cst-note-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--constraint .cst-note-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--constraint .cst-note-line {
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+
+@keyframes cst-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.18); opacity: 0.55; }
+}
+@keyframes cst-ring {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--constraint * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .scene--constraint .cst-origin-glow {
+    transform: none;
+    opacity: 1;
+  }
+  .scene--constraint .cst-opt-ring {
+    transform: none;
+    opacity: 1;
+  }
+}

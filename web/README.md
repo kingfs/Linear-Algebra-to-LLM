@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- **Astro 7**：静态生成 214 个页面，正文默认零 JS。
+- **Astro 7**：静态生成 253 个页面，正文默认零 JS。
 - **React islands**：只有题目、卡片、进度这些交互组件按需 hydrate。
 - **KaTeX + remark-math**：构建时渲染数学公式。
 - **Mermaid**：把 Markdown 里的流程图转成 SVG。
@@ -44,7 +44,7 @@ pnpm preview    # 预览 dist
 | `pnpm dev` | sync + Astro 开发服务器 |
 | `pnpm build` | sync + 静态构建 |
 | `pnpm check` | sync + `astro check`（TypeScript/Astro 类型检查） |
-| `node scripts/e2e.mjs` | 用本机 Chrome 跑 17 项端到端检查 |
+| `node scripts/e2e.mjs` | 用本机 Chrome 跑 18 项端到端检查 |
 | `pnpm links` | 检查构建后站内链接与锚点 |
 | `node scripts/check-quiz.mjs` | 校验题库字段、概念 id、source 与锚点 |
 
@@ -90,7 +90,7 @@ pnpm preview    # 预览 dist
 | 路由 | 说明 |
 |---|---|
 | `/` | 首页、路线、模块入口 |
-| `/atlas/` | 图解课堂：22 节图解课 + 103 个知识点的视觉母题图谱 |
+| `/atlas/` | 图解课堂：61 节图解课 + 103 个知识点的视觉母题图谱 |
 | `/atlas/<id>/` | 图解课：6 步图版、观察点、检查题与本地进度；支持 sceneCopy/sceneConfig |
 | `/learn/m01/dot-product/` | 概念页：正文、图、目录、随堂测、上下篇 |
 | `/modules/m01/` | 模块导览 |

@@ -1,0 +1,268 @@
+/* MatMulScene —— 矩阵乘法的六个视角：内积 / 列组合 / 行组合 / 外积 / 分块 / 复合。
+   所有规则限定在 .scene--matmul 下，颜色只取主题变量。 */
+
+.scene--matmul {
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--matmul .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--matmul .scene-svg text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--matmul .mm-headline {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--matmul .mm-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- 顶部矩阵 ---------- */
+.scene--matmul .mm-mat-label {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--matmul .mm-mat-dim {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--matmul .mm-op {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+.scene--matmul .mm-op--top {
+  font-size: 22px;
+  fill: var(--ink);
+}
+
+.scene--matmul .mm-cell {
+  transition: opacity 0.28s ease;
+}
+.scene--matmul .mm-cell rect {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill 0.28s ease, stroke 0.28s ease, stroke-width 0.28s ease;
+}
+.scene--matmul .mm-cell--hl rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.scene--matmul .mm-cell--t1 rect {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.scene--matmul .mm-cell--t2 rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.scene--matmul .mm-cell--dim {
+  opacity: 0.3;
+}
+.scene--matmul .mm-num {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--ink);
+  transition: opacity 0.28s ease;
+}
+.scene--matmul .mm-block-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ink);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.scene--matmul.is-blocks .mm-num {
+  opacity: 0;
+}
+.scene--matmul.is-blocks .mm-block-label {
+  opacity: 1;
+}
+
+/* ---------- 底部面板与视角切换 ---------- */
+.scene--matmul .mm-panel {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--matmul .mm-detail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.scene--matmul.is-inner .mm-detail--inner,
+.scene--matmul.is-columns .mm-detail--columns,
+.scene--matmul.is-rows .mm-detail--rows,
+.scene--matmul.is-outer .mm-detail--outer,
+.scene--matmul.is-blocks .mm-detail--blocks,
+.scene--matmul.is-compose .mm-detail--compose {
+  opacity: 1;
+}
+.scene--matmul .mm-kicker {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--matmul .mm-mini-label {
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--matmul .mm-formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--matmul .mm-note {
+  font-size: 12px;
+  fill: var(--ink-soft);
+}
+.scene--matmul .mm-coef {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.scene--matmul .mm-coef--t1 {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--matmul .mm-coef--t2 {
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* ---------- 数值小格 ---------- */
+.scene--matmul .mm-chip rect,
+.scene--matmul .mm-vchip rect {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill 0.28s ease, stroke 0.28s ease;
+}
+.scene--matmul .mm-chip text,
+.scene--matmul .mm-vchip text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.scene--matmul .mm-chip--hl rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--matmul .mm-chip--t1 rect {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--matmul .mm-chip--t2 rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--matmul .mm-chip--res rect {
+  fill: color-mix(in srgb, var(--signal) 15%, var(--bg-elev));
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--matmul .mm-chip--res text {
+  font-size: 17px;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 分块 ---------- */
+.scene--matmul .mm-block rect {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill 0.28s ease, stroke 0.28s ease;
+}
+.scene--matmul .mm-block text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--matmul .mm-block--t1 rect {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--matmul .mm-block--t2 rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--matmul .mm-block--hl rect {
+  fill: color-mix(in srgb, var(--accent) 20%, var(--bg-elev));
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.scene--matmul .mm-block--dim {
+  opacity: 0.34;
+}
+
+/* ---------- 复合流水线 ---------- */
+.scene--matmul .mm-pipe-box rect {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--matmul .mm-pipe-box text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--matmul .mm-pipe-box--b rect {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--bg-soft));
+  stroke: var(--accent);
+}
+.scene--matmul .mm-pipe-box--a rect {
+  fill: color-mix(in srgb, var(--signal) 10%, var(--bg-soft));
+  stroke: var(--signal);
+}
+.scene--matmul .mm-pipe-arrow {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.scene--matmul .mm-pipe-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--matmul .mm-pipe-eq {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--matmul * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

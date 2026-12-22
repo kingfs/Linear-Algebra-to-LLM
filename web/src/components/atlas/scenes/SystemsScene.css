@@ -1,0 +1,389 @@
+/* SystemsScene —— 线性方程组与消元：A = [[1,1,1],[1,2,3],[2,3,4]]，b = (6,10,16)，
+   消元得 U=[[1,1,1],[0,1,2],[0,0,0]]，rank=2，N(A)=span{(1,−2,1)}，
+   通解 x = (2,4,0) + t(1,−2,1)。
+   所有规则限定在 .scene--systems 下，颜色只取主题变量。 */
+
+.scene.scene--systems {
+  background:
+    radial-gradient(88% 78% at 88% 6%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--systems .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 标题与卡片 ---------- */
+.scene--systems .sys-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+  filter: drop-shadow(2px 2px 0 color-mix(in srgb, var(--ink) 8%, transparent));
+}
+.scene--systems .sys-card--geo {
+  fill: color-mix(in srgb, var(--bg-elev) 88%, var(--bg-soft));
+}
+
+/* ---------- 分步图层 ---------- */
+.scene--systems .sys-layer,
+.scene--systems .sys-geo-layer {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--systems.is-equations .sys-layer--equations,
+.scene--systems.is-eliminate .sys-layer--eliminate,
+.scene--systems.is-pivots .sys-layer--pivots,
+.scene--systems.is-rank .sys-layer--rank,
+.scene--systems.is-nullspace .sys-layer--nullspace,
+.scene--systems.is-solution .sys-layer--solution,
+.scene--systems.is-equations .sys-geo-layer--equations,
+.scene--systems.is-eliminate .sys-geo-layer--eliminate,
+.scene--systems.is-pivots .sys-geo-layer--pivots,
+.scene--systems.is-rank .sys-geo-layer--rank,
+.scene--systems.is-nullspace .sys-geo-layer--nullspace,
+.scene--systems.is-solution .sys-geo-layer--solution {
+  opacity: 1;
+}
+
+/* ---------- 文字 ---------- */
+.scene--systems .sys-heading {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--systems .sys-subhead {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-eq-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--systems .sys-eq {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  fill: var(--ink);
+}
+.scene--systems .sys-mat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-text--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 650;
+}
+.scene--systems .sys-caption {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-note {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-mono--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--systems .sys-mono-small {
+  font-family: var(--font-mono);
+  font-size: 10.2px;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-mono-small--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--systems .sys-op {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--systems .sys-op-arrow {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--systems .sys-times {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-divider {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+/* ---------- 信息盒 / 结果盒 ---------- */
+.scene--systems .sys-info-box {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+.scene--systems .sys-info-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--systems .sys-result-box {
+  fill: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elev));
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.scene--systems .sys-result-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--systems .sys-result-text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+/* ---------- 矩阵 ---------- */
+.scene--systems .sys-bracket {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.scene--systems .sys-aug-divider {
+  stroke: var(--line-strong);
+  stroke-width: 1.3;
+}
+.scene--systems .sys-cell-bg--rhs {
+  fill: color-mix(in srgb, var(--signal-soft) 52%, var(--bg-elev));
+}
+.scene--systems .sys-cell-bg--pivot {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+.scene--systems .sys-cell-bg--free {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+.scene--systems .sys-cell-bg--zero {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--bg-soft));
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.scene--systems .sys-cell-bg--mult {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.1;
+}
+.scene--systems .sys-cell-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  fill: var(--ink);
+}
+.scene--systems .sys-cell-text--rhs {
+  fill: var(--ink);
+}
+.scene--systems .sys-cell-text--pivot {
+  fill: var(--accent-ink, var(--accent));
+  font-weight: 700;
+}
+.scene--systems .sys-cell-text--free {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--systems .sys-cell-text--zero {
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-cell-text--mult {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--systems .sys-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--systems .sys-tag--pivot { fill: var(--accent-ink, var(--accent)); }
+.scene--systems .sys-tag--free { fill: var(--signal-strong, var(--signal)); }
+
+/* ---------- 右侧 R³ 几何 ---------- */
+.scene--systems .sys-planes {
+  transition: opacity .32s ease;
+}
+.scene--systems.is-eliminate .sys-planes { opacity: .42; }
+.scene--systems.is-pivots .sys-planes { opacity: .32; }
+.scene--systems.is-rank .sys-planes { opacity: .38; }
+.scene--systems.is-nullspace .sys-planes { opacity: .1; }
+.scene--systems.is-solution .sys-planes { opacity: .08; }
+
+.scene--systems .sys-plane { stroke-width: 1.4; }
+.scene--systems .sys-plane--1 {
+  fill: color-mix(in srgb, var(--accent) 9%, transparent);
+  stroke: var(--accent);
+}
+.scene--systems .sys-plane--2 {
+  fill: color-mix(in srgb, var(--signal) 9%, transparent);
+  stroke: var(--signal);
+}
+.scene--systems .sys-plane--3 {
+  fill: color-mix(in srgb, var(--ink) 5%, transparent);
+  stroke: var(--ink-faint);
+  stroke-dasharray: 5 4;
+}
+.scene--systems .sys-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.3;
+  fill: none;
+}
+.scene--systems .sys-axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-origin-dot {
+  fill: var(--ink);
+}
+
+.scene--systems .sys-sol-line {
+  stroke: var(--signal);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 9 6;
+  opacity: 0;
+  transition: opacity .32s ease;
+  animation: sys-flow 2.8s linear infinite;
+}
+.scene--systems.is-equations .sys-sol-line,
+.scene--systems.is-eliminate .sys-sol-line,
+.scene--systems.is-pivots .sys-sol-line,
+.scene--systems.is-rank .sys-sol-line,
+.scene--systems.is-solution .sys-sol-line {
+  opacity: 1;
+}
+.scene--systems .sys-null-line {
+  stroke: var(--signal);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--systems.is-nullspace .sys-null-line {
+  opacity: 1;
+}
+.scene--systems.is-solution .sys-null-line {
+  opacity: .42;
+  stroke-dasharray: 5 6;
+}
+
+.scene--systems .sys-n-arrow {
+  stroke: var(--signal);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  fill: none;
+}
+.scene--systems .sys-sol-point {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+.scene--systems .sys-geo-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  paint-order: stroke;
+  stroke: var(--bg-elev);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.scene--systems .sys-geo-label--sig {
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 几何注解 ---------- */
+.scene--systems .sys-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--systems .sys-panel-sub {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+.scene--systems .sys-panel-note {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--systems .sys-legend-line {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  fill: none;
+}
+.scene--systems .sys-legend-line--1 { stroke: var(--accent); }
+.scene--systems .sys-legend-line--2 { stroke: var(--signal); }
+.scene--systems .sys-legend-line--3 {
+  stroke: var(--ink-faint);
+  stroke-dasharray: 4 3;
+}
+.scene--systems .sys-legend-text {
+  font-family: var(--font-mono);
+  font-size: 9.6px;
+  fill: var(--ink-soft);
+}
+
+@keyframes sys-flow {
+  to { stroke-dashoffset: -30; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--systems *,
+  .scene--systems *::before,
+  .scene--systems *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

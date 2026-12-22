@@ -27,7 +27,7 @@ const whitened: Pt[] = rotated.map(([x, y]) => [x / 1.9, y * 1.5]);
 
 export default function DistributionScene({ focus, copy, config }: SceneProps) {
   const callout = copy?.[focus] || CALLOUT[focus] || CALLOUT.points;
-  const mode = config?.mode === "whitening" ? "whitening" : "pca";
+  const mode = config?.mode === "whitening" ? "whitening" : config?.mode === "gaussian" ? "gaussian" : "pca";
   return (
     <div className={`scene scene--distribution dist-mode-${mode} is-${focus}`} data-focus={focus}>
       <svg viewBox="0 0 720 540" role="img" aria-label="数据分布示意：原始点云、中心化、协方差椭圆、主成分轴、旋转与降维" className="scene-svg">
@@ -108,6 +108,15 @@ export default function DistributionScene({ focus, copy, config }: SceneProps) {
             ))}
           </g>
           <text x="400" y="430" className="scene-muted">除以 √λ：各方向方差拉平 → 单位各向同性</text>
+        </g>
+
+        <g className="dist-result dist-result--gaussian">
+          <g transform={`rotate(-22 ${CX} ${CY})`}>
+            {[0.42, 0.7, 1].map((scale) => (
+              <ellipse key={scale} cx={CX} cy={CY} rx={190 * scale} ry={74 * scale} className="dist-gauss-ring" />
+            ))}
+          </g>
+          <text x="388" y="432" className="scene-muted">等高线：Σ 决定椭圆形状，均值决定中心</text>
         </g>
 
         <g className="scene-callout">

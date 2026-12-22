@@ -1,0 +1,550 @@
+/* PipelineScene · 推理引擎解剖
+   规则全部限定在 .scene--pipeline 下；颜色只用主题语义变量，明暗主题自动成立。 */
+
+.scene--pipeline {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 88% 6%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg));
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+  isolation: isolate;
+}
+
+.scene--pipeline .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--pipeline text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--pipeline .p-title {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.scene--pipeline .p-kicker {
+  fill: var(--accent-ink, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 阶段轨 ---------- */
+.scene--pipeline .p-link {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--pipeline .p-link--done {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--pipeline .p-node {
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--pipeline .p-node-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: fill 0.32s ease;
+}
+.scene--pipeline .p-stage--done .p-node {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-stage--done .p-node-text {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--pipeline .p-stage--active .p-node {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.9;
+}
+.scene--pipeline .p-stage--active .p-node-text {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--pipeline .p-stage--future .p-node {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+.scene--pipeline .p-stage--future .p-node-text {
+  fill: var(--ink-faint);
+}
+
+/* ---------- 面板通用 ---------- */
+.scene--pipeline .p-panel {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--pipeline .p-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--pipeline .p-panel-title {
+  fill: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.scene--pipeline .p-subcard {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--pipeline .p-section {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.scene--pipeline .p-section--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--pipeline .p-note {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+.scene--pipeline .p-note--ink {
+  fill: var(--ink-soft);
+}
+.scene--pipeline .p-note--sm {
+  font-size: 9.5px;
+}
+.scene--pipeline .p-mono {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.scene--pipeline .p-highlight {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--pipeline .p-highlight--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--pipeline .p-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--pipeline .p-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+/* ---------- 卡片 / 盒子 ---------- */
+.scene--pipeline .p-mini-card {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-mini-title {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--pipeline .p-mini-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+.scene--pipeline .p-box {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-box--accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-box--signal {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-box-title {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--pipeline .p-box-title--accent {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--pipeline .p-box-title--signal {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--pipeline .p-box-text {
+  fill: var(--ink-soft);
+  font-size: 9.5px;
+}
+.scene--pipeline .p-arrow {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* ---------- 请求面板 ---------- */
+.scene--pipeline .p-token {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-token--hot {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-token-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+.scene--pipeline .p-chip {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--pipeline .p-chip--on {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-chip-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+.scene--pipeline .p-chip--on + .p-chip-text,
+.scene--pipeline .p-chip--on + text {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--pipeline .p-chip-text {
+  transition: fill 0.32s ease;
+}
+
+/* ---------- 排队面板 ---------- */
+.scene--pipeline .p-box-title {
+  letter-spacing: 0.02em;
+}
+.scene--pipeline .p-queue-tile {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-queue-name {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--pipeline .p-queue-state {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+.scene--pipeline .p-sched {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.scene--pipeline .p-sched-title {
+  fill: var(--accent-ink, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scene--pipeline .p-sched-text {
+  fill: var(--ink-soft);
+  font-size: 9.5px;
+}
+.scene--pipeline .p-slot-row {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-slot-name {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--pipeline .p-slot-tag {
+  fill: var(--accent-ink, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* ---------- prefill 面板 ---------- */
+.scene--pipeline .p-prompt-cell {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.scene--pipeline .p-kv-block {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+/* ---------- decode 面板 ---------- */
+.scene--pipeline .p-loop {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.scene--pipeline .p-bar-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--pipeline .p-bar-fill--accent {
+  fill: var(--accent);
+}
+.scene--pipeline .p-bar-fill--signal {
+  fill: var(--signal);
+}
+
+/* ---------- sample 面板 ---------- */
+.scene--pipeline .p-logit-bar {
+  fill: color-mix(in srgb, var(--accent) 26%, var(--bg-soft));
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  stroke-width: 1;
+}
+.scene--pipeline .p-logit-bar--top {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+.scene--pipeline .p-logit-label {
+  fill: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--pipeline .p-sampler {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--pipeline .p-chosen {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.scene--pipeline .p-chosen-token {
+  fill: var(--signal-strong, var(--signal));
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---------- stream 面板 ---------- */
+.scene--pipeline .p-gen-token {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--pipeline .p-gen-token-text {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scene--pipeline .p-chunk-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+.scene--pipeline .p-chunk--done .p-chunk-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--pipeline .p-chunk-text {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--pipeline .p-tl {
+  stroke-width: 1.2;
+}
+.scene--pipeline .p-tl--queue {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.scene--pipeline .p-tl--prefill {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--pipeline .p-tl--decode {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--pipeline .p-tl--detok {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--pipeline .p-tl-label {
+  fill: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--pipeline .p-tl-label--sm {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+.scene--pipeline .p-ttft-line {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+.scene--pipeline .p-tick {
+  stroke: var(--signal);
+  stroke-width: 1.3;
+}
+.scene--pipeline .p-tpot-bracket {
+  stroke: var(--signal);
+  stroke-width: 1.3;
+}
+
+/* ---------- 延迟分解条 ---------- */
+.scene--pipeline .p-formula {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scene--pipeline .p-formula-note {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--pipeline .p-led-bg {
+  stroke-width: 1.1;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+.scene--pipeline .p-led--queue .p-led-bg {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.scene--pipeline .p-led--prefill .p-led-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--pipeline .p-led--decode .p-led-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--pipeline .p-led--detok .p-led-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--pipeline .p-led-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  transition: fill 0.32s ease;
+}
+.scene--pipeline .p-led-label--sm {
+  font-size: 9px;
+}
+.scene--pipeline .p-led.is-hot .p-led-bg {
+  stroke-width: 2.1;
+}
+.scene--pipeline .p-led--queue.is-hot .p-led-bg {
+  fill: color-mix(in srgb, var(--amber) 28%, var(--bg-elev));
+}
+.scene--pipeline .p-led--prefill.is-hot .p-led-bg {
+  fill: color-mix(in srgb, var(--accent) 26%, var(--bg-elev));
+}
+.scene--pipeline .p-led--decode.is-hot .p-led-bg {
+  fill: color-mix(in srgb, var(--signal) 24%, var(--bg-elev));
+}
+.scene--pipeline .p-led--detok.is-hot .p-led-bg {
+  fill: color-mix(in srgb, var(--signal) 18%, var(--bg-elev));
+}
+.scene--pipeline .p-led.is-hot .p-led-label {
+  fill: var(--ink);
+}
+
+/* ---------- 6 个 focus 状态 ---------- */
+.scene--pipeline.is-request .p-panel--request,
+.scene--pipeline.is-queue .p-panel--queue,
+.scene--pipeline.is-prefill .p-panel--prefill,
+.scene--pipeline.is-decode .p-panel--decode,
+.scene--pipeline.is-sample .p-panel--sample,
+.scene--pipeline.is-stream .p-panel--stream {
+  opacity: 1;
+}
+
+/* ---------- 动效 ---------- */
+.scene--pipeline.is-queue .p-sched {
+  animation: p-breathe 2.8s ease-in-out infinite;
+}
+.scene--pipeline.is-prefill .p-prompt-cell {
+  animation: p-fill 2.4s ease-in-out infinite;
+}
+.scene--pipeline.is-decode .p-loop {
+  stroke-dasharray: 7 6;
+  animation: p-flow 1.6s linear infinite;
+}
+.scene--pipeline.is-sample .p-chosen {
+  animation: p-breathe 2.8s ease-in-out infinite;
+}
+.scene--pipeline.is-stream .p-chunk--1 {
+  animation: p-chunk 2.6s ease-in-out infinite;
+}
+.scene--pipeline.is-stream .p-chunk--2 {
+  animation: p-chunk 2.6s ease-in-out 0.35s infinite;
+}
+.scene--pipeline.is-stream .p-chunk--3 {
+  animation: p-chunk 2.6s ease-in-out 0.7s infinite;
+}
+.scene--pipeline .p-stage--active .p-node {
+  animation: p-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes p-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes p-fill {
+  0%, 100% { fill-opacity: 1; }
+  50% { fill-opacity: 0.5; }
+}
+@keyframes p-flow {
+  to { stroke-dashoffset: -26; }
+}
+@keyframes p-chunk {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--pipeline *,
+  .scene--pipeline *::before,
+  .scene--pipeline *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

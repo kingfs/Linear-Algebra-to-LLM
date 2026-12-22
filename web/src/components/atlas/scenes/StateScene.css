@@ -1,0 +1,441 @@
+/* StateScene —— input → state → update → output → scan → memory。
+   共用的循环状态视角：SSM 的 h_t ∈ R^N 与 RWKV/线性 attention 的 S_t ∈ R^(D×D)。
+   全部规则限定在 .scene--state 下；颜色只用主题变量与 color-mix。 */
+
+.scene--state .scene__svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene--state .scene__svg text { font-family: var(--font-sans); }
+
+/* ---------- 标题 / 步骤 / 副标题 ---------- */
+.scene--state .st-head-group {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--state.is-input .st-head-group--input,
+.scene--state.is-state .st-head-group--state,
+.scene--state.is-update .st-head-group--update,
+.scene--state.is-output .st-head-group--output,
+.scene--state.is-scan .st-head-group--scan,
+.scene--state.is-memory .st-head-group--memory {
+  opacity: 1;
+}
+.scene--state .st-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+.scene--state .st-step {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+.scene--state .st-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 输入 token ---------- */
+.scene--state .st-token {
+  opacity: .85;
+  transition: opacity .32s ease;
+}
+.scene--state .st-token-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--state .st-token-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--state.is-input .st-token { opacity: 1; }
+.scene--state.is-input .st-token-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--state.is-input .st-token-text { fill: var(--accent-ink, var(--accent)); }
+.scene--state.is-state .st-token { opacity: .55; }
+.scene--state.is-update .st-token { opacity: .82; }
+.scene--state.is-update .st-token-bg { stroke: var(--signal); stroke-width: 1.5; }
+.scene--state.is-output .st-token { opacity: .6; }
+.scene--state.is-scan .st-token { opacity: .55; }
+.scene--state.is-memory .st-token { opacity: .38; }
+
+/* ---------- 写入箭头（x_t → h_t） ---------- */
+.scene--state .st-write {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  opacity: .42;
+  transition: opacity .32s ease;
+}
+.scene--state .st-write-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  opacity: .6;
+  transition: opacity .32s ease, fill .32s ease;
+}
+.scene--state .st-delta-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--state.is-input .st-write { opacity: 1; }
+.scene--state.is-input .st-write-label { opacity: 1; fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-state .st-write { opacity: .72; }
+.scene--state.is-update .st-write { opacity: 1; stroke-width: 2.4; }
+.scene--state.is-update .st-write-label { opacity: 1; fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-update .st-delta-label { opacity: 1; }
+.scene--state.is-output .st-write { opacity: .35; }
+.scene--state.is-scan .st-write { opacity: .3; }
+.scene--state.is-memory .st-write { opacity: .22; }
+
+/* ---------- 递推箭头（h_t → h_(t+1)） ---------- */
+.scene--state .st-recur {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: .45;
+  transition: opacity .32s ease, stroke-width .32s ease;
+}
+.scene--state .st-recur-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  opacity: .55;
+  transition: opacity .32s ease, fill .32s ease;
+}
+.scene--state.is-input .st-recur { opacity: .22; }
+.scene--state.is-input .st-recur-label { opacity: .3; }
+.scene--state.is-state .st-recur { opacity: .72; }
+.scene--state.is-update .st-recur { opacity: 1; stroke-width: 2.4; }
+.scene--state.is-update .st-recur-label { opacity: 1; fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-output .st-recur { opacity: .35; }
+.scene--state.is-scan .st-recur { opacity: 1; stroke-width: 2.4; }
+.scene--state.is-scan .st-recur-label { opacity: 1; fill: var(--accent-ink, var(--accent)); }
+.scene--state.is-memory .st-recur { opacity: .3; }
+
+/* ---------- 状态盒与记忆单元 ---------- */
+.scene--state .st-state {
+  transition: opacity .32s ease;
+}
+.scene--state .st-state-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--state .st-state-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--state .st-cell {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: .8;
+  transition: fill .32s ease, stroke .32s ease, opacity .32s ease;
+}
+.scene--state .st-cell--hot {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--state.is-input .st-state { opacity: .55; }
+.scene--state.is-state .st-state { opacity: 1; }
+.scene--state.is-state .st-state-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.scene--state.is-state .st-state-label { fill: var(--accent-ink, var(--accent)); }
+.scene--state.is-state .st-cell {
+  fill: color-mix(in srgb, var(--accent) 24%, var(--bg-elev));
+  stroke: var(--accent);
+}
+.scene--state.is-state .st-cell--hot {
+  fill: color-mix(in srgb, var(--accent) 52%, var(--bg-elev));
+  stroke: var(--accent-strong, var(--accent));
+}
+
+.scene--state.is-update .st-state { opacity: 1; }
+.scene--state.is-update .st-state-bg {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.scene--state.is-update .st-state-label { fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-update .st-cell {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--state.is-update .st-cell--hot {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+}
+
+.scene--state.is-output .st-state { opacity: .84; }
+.scene--state.is-output .st-state-bg { stroke: var(--accent); stroke-width: 1.8; }
+.scene--state.is-output .st-cell { opacity: .68; }
+
+.scene--state.is-scan .st-state { opacity: 1; }
+.scene--state.is-scan .st-state-bg { stroke: var(--accent); stroke-width: 2.2; }
+.scene--state.is-scan .st-state-label { fill: var(--accent-ink, var(--accent)); }
+.scene--state.is-scan .st-cell {
+  fill: color-mix(in srgb, var(--accent) 24%, var(--bg-elev));
+  stroke: var(--accent);
+}
+.scene--state.is-scan .st-cell--hot {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+
+.scene--state.is-memory .st-state { opacity: 1; }
+.scene--state.is-memory .st-state-bg { stroke: var(--accent); stroke-width: 2; }
+.scene--state.is-memory .st-state-label { fill: var(--accent-ink, var(--accent)); }
+.scene--state.is-memory .st-cell { opacity: .82; }
+
+/* ---------- 读出箭头（h_t → y_t） ---------- */
+.scene--state .st-read {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  opacity: .35;
+  transition: opacity .32s ease, stroke-width .32s ease;
+}
+.scene--state .st-read-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  opacity: .5;
+  transition: opacity .32s ease, fill .32s ease;
+}
+.scene--state.is-input .st-read { opacity: .16; }
+.scene--state.is-state .st-read { opacity: .55; }
+.scene--state.is-update .st-read { opacity: .25; }
+.scene--state.is-output .st-read { opacity: 1; stroke-width: 2.4; }
+.scene--state.is-output .st-read-label { opacity: 1; fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-scan .st-read { opacity: .35; }
+.scene--state.is-memory .st-read { opacity: .25; }
+
+/* ---------- 输出 y_t ---------- */
+.scene--state .st-out {
+  opacity: .78;
+  transition: opacity .32s ease;
+}
+.scene--state .st-out-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .32s ease, stroke .32s ease, stroke-width .32s ease;
+}
+.scene--state .st-out-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill .32s ease;
+}
+.scene--state.is-input .st-out,
+.scene--state.is-state .st-out,
+.scene--state.is-update .st-out { opacity: .55; }
+.scene--state.is-output .st-out { opacity: 1; }
+.scene--state.is-output .st-out-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.scene--state.is-output .st-out-text { fill: var(--signal-strong, var(--signal)); }
+.scene--state.is-scan .st-out { opacity: .6; }
+.scene--state.is-memory .st-out { opacity: .35; }
+
+/* ---------- 右侧说明面板 ---------- */
+.scene--state .st-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--state .st-panel-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--state .st-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-faint);
+}
+.scene--state .st-panel-rule { stroke: var(--line); stroke-width: 1; }
+.scene--state .st-panel {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--state .st-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--state .st-panel-big {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--state .st-panel-line {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--state .st-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--state.is-input .st-panel--input,
+.scene--state.is-state .st-panel--state,
+.scene--state.is-update .st-panel--update,
+.scene--state.is-output .st-panel--output,
+.scene--state.is-scan .st-panel--scan,
+.scene--state.is-memory .st-panel--memory {
+  opacity: 1;
+}
+
+/* ---------- 底部控件舞台 ---------- */
+.scene--state .st-widget-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--state .st-widget {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--state.is-input .st-widget--input,
+.scene--state.is-state .st-widget--state,
+.scene--state.is-update .st-widget--update,
+.scene--state.is-output .st-widget--output,
+.scene--state.is-scan .st-widget--scan,
+.scene--state.is-memory .st-widget--memory {
+  opacity: 1;
+}
+.scene--state .st-w-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--state .st-w-big {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--state .st-w-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink);
+}
+.scene--state .st-w-text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--state .st-stamp {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--state .st-stamp-big {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--state .st-stamp-small {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-soft);
+}
+.scene--state .st-rail {
+  stroke: var(--line-strong);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.scene--state .st-knob {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 2.5;
+}
+
+/* 扫描树 */
+.scene--state .st-tree-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  fill: none;
+}
+.scene--state .st-tree-node {
+  fill: var(--bg-elev);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--state .st-tree-root {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 1.6;
+}
+.scene--state .st-tree-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-faint);
+}
+.scene--state.is-scan .st-tree-root {
+  animation: st-pulse 1.5s ease-in-out infinite;
+}
+
+/* 显存对比条 */
+.scene--state .st-bar-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--state .st-bar-fill--state { fill: var(--accent); }
+.scene--state .st-bar-fill--kv { fill: var(--signal); }
+
+/* ---------- 动效与降级 ---------- */
+@keyframes st-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--state *,
+  .scene--state *::before,
+  .scene--state *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

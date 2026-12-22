@@ -1,0 +1,498 @@
+/* RopeScene —— RoPE 旋转位置编码：成对、角度、旋转、相对位置、频率与外推。
+   所有规则限定在 .scene--rope 下，颜色只取主题变量。 */
+
+.scene--rope {
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--rope .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--rope .scene-svg text {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 标题 ---------- */
+.scene--rope .rope-headline {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--rope .rope-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- 顶部条（维度对 / token 位置） ---------- */
+.scene--rope .rope-pairs,
+.scene--rope .rope-tokens {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--rope.is-pair .rope-pairs {
+  opacity: 1;
+}
+.scene--rope.is-angle .rope-tokens,
+.scene--rope.is-rotate .rope-tokens,
+.scene--rope.is-relative .rope-tokens {
+  opacity: 1;
+}
+.scene--rope .rope-strip-label {
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--rope .rope-strip-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--rope .rope-pair-cell rect,
+.scene--rope .rope-tok rect {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill 0.28s ease, stroke 0.28s ease;
+}
+.scene--rope .rope-pair-cell text,
+.scene--rope .rope-tok text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  transition: fill 0.28s ease;
+}
+.scene--rope .rope-pair-cell--on rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--rope .rope-pair-cell--on text {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope .rope-pair-lab {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--rope .rope-pair-lab--on {
+  fill: var(--accent-ink, var(--accent));
+  font-weight: 700;
+}
+.scene--rope.is-angle .rope-tok--m rect,
+.scene--rope.is-rotate .rope-tok--m rect,
+.scene--rope.is-relative .rope-tok--m rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--rope.is-angle .rope-tok--m text,
+.scene--rope.is-rotate .rope-tok--m text,
+.scene--rope.is-relative .rope-tok--m text {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope.is-relative .rope-tok--n rect {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--rope.is-relative .rope-tok--n text {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope .rope-pos-m,
+.scene--rope .rope-pos-n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.scene--rope .rope-pos-m {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope .rope-pos-n {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope.is-angle .rope-pos-m,
+.scene--rope.is-rotate .rope-pos-m,
+.scene--rope.is-relative .rope-pos-m {
+  opacity: 1;
+}
+.scene--rope.is-relative .rope-pos-n {
+  opacity: 1;
+}
+
+/* ---------- 二维平面 ---------- */
+.scene--rope .rope-plane,
+.scene--rope .rope-freq,
+.scene--rope .rope-extrap {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--rope.is-pair .rope-plane,
+.scene--rope.is-angle .rope-plane,
+.scene--rope.is-rotate .rope-plane,
+.scene--rope.is-relative .rope-plane {
+  opacity: 1;
+}
+.scene--rope.is-frequencies .rope-freq,
+.scene--rope.is-extrapolate .rope-extrap {
+  opacity: 1;
+}
+
+.scene--rope .rope-orbit {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 6;
+}
+.scene--rope .rope-axis {
+  stroke: var(--ink-faint);
+  stroke-width: 1.4;
+}
+.scene--rope .rope-axis-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-faint);
+}
+
+/* 基向量（虚线）与旋转后向量（实线） */
+.scene--rope .rope-base-q,
+.scene--rope .rope-base-k,
+.scene--rope .rope-qm,
+.scene--rope .rope-kn {
+  transition: opacity 0.32s ease;
+}
+.scene--rope .rope-base-q,
+.scene--rope .rope-base-k {
+  opacity: 0;
+}
+.scene--rope .rope-base-q line,
+.scene--rope .rope-base-k line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  animation: rope-dash 2.6s linear infinite;
+}
+.scene--rope .rope-base-q line {
+  stroke: var(--accent);
+}
+.scene--rope .rope-base-k line {
+  stroke: var(--signal);
+}
+.scene--rope.is-pair .rope-base-q,
+.scene--rope.is-angle .rope-base-q,
+.scene--rope.is-rotate .rope-base-q,
+.scene--rope.is-pair .rope-base-k {
+  opacity: 0.72;
+}
+.scene--rope.is-relative .rope-base-q,
+.scene--rope.is-relative .rope-base-k {
+  opacity: 0.26;
+}
+
+.scene--rope .rope-qm,
+.scene--rope .rope-kn {
+  opacity: 0;
+}
+.scene--rope.is-angle .rope-qm,
+.scene--rope.is-rotate .rope-qm,
+.scene--rope.is-relative .rope-qm,
+.scene--rope.is-relative .rope-kn {
+  opacity: 1;
+}
+.scene--rope .rope-qm line,
+.scene--rope .rope-kn line {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.scene--rope .rope-qm line {
+  stroke: var(--accent);
+}
+.scene--rope .rope-kn line {
+  stroke: var(--signal);
+}
+.scene--rope .rope-vec-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.scene--rope .rope-vec-label--q {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope .rope-vec-label--k {
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* 角度弧与投影 */
+.scene--rope .rope-arc-m,
+.scene--rope .rope-arc-d,
+.scene--rope .rope-proj {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.scene--rope.is-angle .rope-arc-m,
+.scene--rope.is-rotate .rope-arc-m {
+  opacity: 1;
+}
+.scene--rope.is-relative .rope-arc-d {
+  opacity: 1;
+}
+.scene--rope.is-rotate .rope-proj {
+  opacity: 1;
+}
+.scene--rope .rope-angle-arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.scene--rope .rope-delta-arc {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.scene--rope .rope-arc-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope .rope-arc-label--rel {
+  fill: var(--amber);
+  font-size: 11.5px;
+}
+.scene--rope .rope-arc-leader {
+  stroke: var(--amber);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  fill: none;
+}
+.scene--rope .rope-proj-line {
+  stroke: var(--ink-faint);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  fill: none;
+}
+.scene--rope .rope-proj-dot {
+  fill: var(--ink-faint);
+}
+
+/* 平面上的小标签条 */
+.scene--rope .rope-tag-pair,
+.scene--rope .rope-tag-angle,
+.scene--rope .rope-tag-rotate,
+.scene--rope .rope-tag-relative {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.scene--rope.is-pair .rope-tag-pair,
+.scene--rope.is-angle .rope-tag-angle,
+.scene--rope.is-rotate .rope-tag-rotate,
+.scene--rope.is-relative .rope-tag-relative {
+  opacity: 1;
+}
+.scene--rope .rope-tag-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--rope .rope-tag-rotate .rope-tag-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--rope .rope-tag-relative .rope-tag-bg {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.scene--rope .rope-tag-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* ---------- 频率阶梯图 ---------- */
+.scene--rope .rope-chart-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--rope .rope-chart-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--rope .rope-chart-axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+}
+.scene--rope .rope-gridline {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.scene--rope .rope-tick {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--rope .rope-chart-foot {
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--rope .rope-bar rect {
+  transition: opacity 0.28s ease;
+}
+.scene--rope .rope-bar--fast rect {
+  fill: var(--accent);
+}
+.scene--rope .rope-bar--mid rect {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--signal));
+}
+.scene--rope .rope-bar--slow rect {
+  fill: var(--signal);
+}
+.scene--rope .rope-bar-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--rope .rope-bar-note--fast {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope .rope-bar-note--slow {
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 外推图 ---------- */
+.scene--rope .rope-region--train {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.scene--rope .rope-region--extrap {
+  fill: color-mix(in srgb, var(--signal) 10%, transparent);
+}
+.scene--rope .rope-region-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--rope .rope-region-label--train {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--rope .rope-region-label--extrap {
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope .rope-extrap-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.scene--rope .rope-extrap-line--train {
+  stroke: var(--accent);
+}
+.scene--rope .rope-extrap-line--bare {
+  stroke: var(--signal);
+  stroke-dasharray: 7 5;
+}
+.scene--rope .rope-pi-line {
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  fill: none;
+}
+.scene--rope .rope-mark {
+  stroke: var(--bg-elev);
+  stroke-width: 1.8;
+}
+.scene--rope .rope-mark--train {
+  fill: var(--accent);
+}
+.scene--rope .rope-mark--signal {
+  fill: var(--signal);
+}
+.scene--rope .rope-anno {
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--rope .rope-anno--signal {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--rope .rope-anno--amber {
+  fill: var(--amber);
+  font-weight: 700;
+}
+.scene--rope.is-extrapolate .rope-extrap-line--bare {
+  animation: rope-dash 1.3s linear infinite;
+}
+
+/* ---------- 右侧说明面板 ---------- */
+.scene--rope .rope-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--rope .rope-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope .rope-panel-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--rope .rope-panel-divider {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--rope .rope-p-line {
+  font-size: 12px;
+  fill: var(--ink-soft);
+}
+.scene--rope .rope-p-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--rope .rope-card-bg {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--rope .rope-card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--rope .rope-card-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+@keyframes rope-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--rope * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

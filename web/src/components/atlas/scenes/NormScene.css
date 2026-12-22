@@ -1,0 +1,324 @@
+/* NormScene —— 向量范数、距离与 LayerNorm / RMSNorm：
+   x = (2, 4, 4, 2)，L1 = 12、L2 = √40 ≈ 6.32、L∞ = 4；μ = 3、σ = 1。
+   所有规则限定在 .scene--norm 下，颜色只取主题变量。 */
+
+.scene.scene--norm {
+  background:
+    radial-gradient(88% 78% at 88% 6%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--norm .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 标题 ---------- */
+.scene--norm .norm-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  fill: var(--ink-soft);
+}
+.scene--norm .norm-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 卡片 ---------- */
+.scene--norm .norm-card {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+  filter: drop-shadow(2px 2px 0 color-mix(in srgb, var(--ink) 8%, transparent));
+}
+.scene--norm .norm-card--panel {
+  fill: color-mix(in srgb, var(--bg-elev) 88%, var(--bg-soft));
+}
+
+/* ---------- 柱状图 ---------- */
+.scene--norm .norm-chart-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--norm .norm-chart-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-faint);
+}
+.scene--norm .norm-gridline {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: .85;
+}
+.scene--norm .norm-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.scene--norm .norm-tick {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-faint);
+}
+.scene--norm .norm-bars {
+  transition: opacity .32s ease;
+}
+.scene--norm .norm-bar-labels {
+  transition: opacity .32s ease;
+}
+.scene--norm .norm-bar {
+  fill: color-mix(in srgb, var(--accent) 82%, var(--bg-elev));
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: 1.1;
+}
+.scene--norm .norm-bar-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--norm .norm-comp-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--norm .norm-brace {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+/* ---------- 文字 ---------- */
+.scene--norm .norm-note {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--norm .norm-note--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 650;
+}
+
+/* ---------- 分步图层 ---------- */
+.scene--norm .norm-layer {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--norm.is-vector .norm-layer--vector,
+.scene--norm.is-measure .norm-layer--measure,
+.scene--norm.is-center .norm-layer--center,
+.scene--norm.is-scale .norm-layer--scale,
+.scene--norm.is-compare .norm-layer--compare,
+.scene--norm.is-result .norm-layer--result {
+  opacity: 1;
+}
+
+/* 中心化 / 缩放 / 结果：原始柱子淡出，让位给新状态 */
+.scene--norm.is-center .norm-bars,
+.scene--norm.is-result .norm-bars {
+  opacity: .2;
+}
+.scene--norm.is-scale .norm-bars {
+  opacity: .32;
+}
+.scene--norm.is-center .norm-bar-labels,
+.scene--norm.is-result .norm-bar-labels,
+.scene--norm.is-scale .norm-bar-labels {
+  opacity: 0;
+}
+
+/* 测范数：尺子 */
+.scene--norm .norm-gauge-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--norm .norm-gauge-fill {
+  fill: var(--signal);
+  opacity: .82;
+  animation: norm-pulse 2.6s ease-in-out infinite;
+}
+.scene--norm .norm-gauge-tick {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+/* 中心化 / 结果：均值线与新柱子 */
+.scene--norm .norm-mean-line {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+  animation: norm-dash 2.8s linear infinite;
+}
+.scene--norm .norm-center-bar {
+  fill: color-mix(in srgb, var(--signal) 76%, var(--bg-elev));
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 1.1;
+}
+.scene--norm .norm-center-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* 缩放：2x 虚线轮廓 */
+.scene--norm .norm-double-bar {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: 1.7;
+  stroke-dasharray: 6 4;
+}
+.scene--norm .norm-double-value {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* 对比：三种范数的单位球 */
+.scene--norm .norm-ball {
+  fill: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+  stroke-width: 1.8;
+}
+.scene--norm .norm-ball--l2 { stroke: var(--accent); }
+.scene--norm .norm-ball--l1 { stroke: var(--signal); }
+.scene--norm .norm-ball--linf { stroke: var(--ink-soft); }
+.scene--norm .norm-ball-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-soft);
+}
+
+/* ---------- 右侧读数面板 ---------- */
+.scene--norm .norm-panel-group {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--norm.is-vector .norm-panel-group--vector,
+.scene--norm.is-measure .norm-panel-group--measure,
+.scene--norm.is-center .norm-panel-group--center,
+.scene--norm.is-scale .norm-panel-group--scale,
+.scene--norm.is-compare .norm-panel-group--compare,
+.scene--norm.is-result .norm-panel-group--result {
+  opacity: 1;
+}
+.scene--norm .norm-panel-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--norm .norm-panel-sub {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-faint);
+}
+.scene--norm .norm-divider {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--norm .norm-panel-mono {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  fill: var(--ink-soft);
+}
+.scene--norm .norm-panel-mono--hot {
+  fill: var(--signal-strong, var(--signal));
+  font-weight: 700;
+}
+.scene--norm .norm-chip {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--norm .norm-chip--neg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--norm .norm-chip--pos {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--norm .norm-chip-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--norm .norm-panel-text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--norm .norm-panel-note {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--norm .norm-panel-small {
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  fill: var(--ink-faint);
+}
+.scene--norm .norm-meter-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--norm .norm-meter-fill {
+  fill: var(--accent);
+}
+.scene--norm .norm-meter-fill--sig {
+  fill: var(--signal);
+}
+.scene--norm .norm-meter-fill--faint {
+  fill: var(--ink-faint);
+  opacity: .62;
+}
+
+/* 结果：LN / RMSN 迷你柱 */
+.scene--norm .norm-zero-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.scene--norm .norm-mini-bar {
+  fill: var(--accent);
+  stroke: var(--accent-strong, var(--accent));
+  stroke-width: .8;
+}
+.scene--norm .norm-mini-bar--sig {
+  fill: var(--signal);
+  stroke: var(--signal-strong, var(--signal));
+}
+.scene--norm .norm-mini-label {
+  font-family: var(--font-mono);
+  font-size: 9.2px;
+  fill: var(--ink-soft);
+}
+
+@keyframes norm-pulse {
+  0%, 100% { opacity: .62; }
+  50% { opacity: .95; }
+}
+@keyframes norm-dash {
+  to { stroke-dashoffset: -22; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--norm *,
+  .scene--norm *::before,
+  .scene--norm *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
