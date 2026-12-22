@@ -1,0 +1,483 @@
+/* 张量 / 形状场景：全部规则限定在 .scene--tensor 下，配色只用全局语义变量 */
+
+.scene--tensor {
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--tensor .scene__svg text { font-family: var(--font-sans); }
+
+/* 标题与读数字体 */
+.scene--tensor .tns-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--tensor .tns-shape {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  fill: var(--ink);
+}
+.scene--tensor .tns-shape--long { font-size: 19px; letter-spacing: 0; }
+.scene--tensor .tns-rule {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.scene--tensor .tns-field-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--tensor .tns-field-value {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.scene--tensor .tns-field-value--mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--tensor .tns-mono-note {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-vis-note {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-index--hot {
+  font-weight: 700;
+  fill: var(--signal-ink, var(--signal));
+}
+
+/* 舞台与读数面板 */
+.scene--tensor .tns-stage {
+  fill: color-mix(in srgb, var(--bg-elev) 62%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--tensor .tns-readout-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+/* 形状阶梯卡片 */
+.scene--tensor .tns-card {
+  opacity: .55;
+  transition: opacity .28s ease;
+}
+.scene--tensor .tns-card-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+  transition: fill .28s ease, stroke .28s ease, stroke-width .28s ease;
+}
+.scene--tensor .tns-card-name {
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--tensor .tns-card-shape {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+  transition: fill .28s ease;
+}
+.scene--tensor .tns-icon-cell {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill .28s ease, stroke .28s ease;
+}
+.scene--tensor .tns-icon-dot {
+  fill: var(--ink-faint);
+  transition: fill .28s ease;
+}
+.scene--tensor .tns-card-pin {
+  fill: var(--signal);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.scene--tensor .tns-link {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+  fill: none;
+}
+
+.scene--tensor.is-scalar .tns-card--scalar,
+.scene--tensor.is-vector .tns-card--vector,
+.scene--tensor.is-matrix .tns-card--matrix,
+.scene--tensor.is-tensor .tns-card--tensor,
+.scene--tensor.is-batch .tns-card--tensor,
+.scene--tensor.is-einsum .tns-card--tensor {
+  opacity: 1;
+}
+.scene--tensor.is-scalar .tns-card--scalar .tns-card-bg,
+.scene--tensor.is-vector .tns-card--vector .tns-card-bg,
+.scene--tensor.is-matrix .tns-card--matrix .tns-card-bg,
+.scene--tensor.is-tensor .tns-card--tensor .tns-card-bg,
+.scene--tensor.is-batch .tns-card--tensor .tns-card-bg,
+.scene--tensor.is-einsum .tns-card--tensor .tns-card-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor.is-scalar .tns-card--scalar .tns-card-shape,
+.scene--tensor.is-vector .tns-card--vector .tns-card-shape,
+.scene--tensor.is-matrix .tns-card--matrix .tns-card-shape,
+.scene--tensor.is-tensor .tns-card--tensor .tns-card-shape,
+.scene--tensor.is-batch .tns-card--tensor .tns-card-shape,
+.scene--tensor.is-einsum .tns-card--tensor .tns-card-shape {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--tensor.is-scalar .tns-card--scalar .tns-icon-cell,
+.scene--tensor.is-vector .tns-card--vector .tns-icon-cell,
+.scene--tensor.is-matrix .tns-card--matrix .tns-icon-cell,
+.scene--tensor.is-tensor .tns-card--tensor .tns-icon-cell,
+.scene--tensor.is-batch .tns-card--tensor .tns-icon-cell,
+.scene--tensor.is-einsum .tns-card--tensor .tns-icon-cell {
+  fill: var(--bg-elev);
+  stroke: var(--accent);
+}
+.scene--tensor.is-scalar .tns-card--scalar .tns-icon-dot { fill: var(--signal); }
+.scene--tensor.is-scalar .tns-card--scalar .tns-card-pin,
+.scene--tensor.is-vector .tns-card--vector .tns-card-pin,
+.scene--tensor.is-matrix .tns-card--matrix .tns-card-pin,
+.scene--tensor.is-tensor .tns-card--tensor .tns-card-pin,
+.scene--tensor.is-batch .tns-card--tensor .tns-card-pin,
+.scene--tensor.is-einsum .tns-card--tensor .tns-card-pin {
+  opacity: 1;
+}
+
+/* batch 提示条 */
+.scene--tensor .tns-batch-flag {
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.scene--tensor.is-batch .tns-batch-flag { opacity: 1; }
+.scene--tensor .tns-flag-bg {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-flag-text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-ink, var(--signal));
+}
+
+/* 主视觉：每拍只显示自己的一组 */
+.scene--tensor .tns-vs {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--tensor.is-scalar .tns-vs--scalar,
+.scene--tensor.is-vector .tns-vs--vector,
+.scene--tensor.is-matrix .tns-vs--matrix,
+.scene--tensor.is-tensor .tns-vs--tensor,
+.scene--tensor.is-batch .tns-vs--batch,
+.scene--tensor.is-einsum .tns-vs--einsum {
+  opacity: 1;
+}
+
+.scene--tensor .tns-badge {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-badge-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* 0 阶：标量 */
+.scene--tensor .tns-scalar-tile {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor .tns-scalar-halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 5;
+  animation: tns-pulse 2.8s ease-in-out infinite;
+}
+.scene--tensor .tns-scalar-value {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* 1 阶：向量 */
+.scene--tensor .tns-vec-cell {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-vec-cell--hot {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  animation: tns-pulse 2.8s ease-in-out infinite;
+}
+.scene--tensor .tns-vec-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-vec-val--hot {
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--tensor .tns-tick {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+/* 2 阶：矩阵 */
+.scene--tensor .tns-band {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.scene--tensor .tns-mat-cell {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.scene--tensor .tns-mat-cell--hot {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor .tns-mat-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-mat-val--hot {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+
+/* 3 阶：高阶张量 */
+.scene--tensor .tns-slice-cell {
+  stroke-width: 1.1;
+}
+.scene--tensor .tns-slice-cell--back {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  opacity: .82;
+}
+.scene--tensor .tns-slice-cell--front {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+}
+.scene--tensor .tns-slice-cell--hot {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor .tns-slice-band {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.scene--tensor .tns-slice-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+.scene--tensor .tns-slice-leader {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+/* batch 轴 */
+.scene--tensor .tns-slab-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-slab--hot .tns-slab-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor .tns-slab-cell {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--tensor .tns-slab--hot .tns-slab-cell {
+  fill: var(--bg-elev);
+  stroke: var(--accent);
+}
+.scene--tensor .tns-batch-brace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene--tensor .tns-batch-label {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--tensor .tns-formula-panel {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-formula {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  fill: var(--ink);
+}
+.scene--tensor .tns-formula-hot {
+  fill: var(--accent-ink, var(--accent));
+  font-weight: 700;
+}
+.scene--tensor .tns-formula-arrow {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+/* einsum：字母即轴名 */
+.scene--tensor .tns-ein-panel {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--tensor .tns-ein-name {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--tensor .tns-ein-sub {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-letter { stroke-width: 1.2; }
+.scene--tensor .tns-letter--shared {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--tensor .tns-letter--free {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+.scene--tensor .tns-letter--sum {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.scene--tensor .tns-letter-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--tensor .tns-letter-text--shared { fill: var(--accent-ink, var(--accent)); }
+.scene--tensor .tns-letter-text--free { fill: var(--ink); }
+.scene--tensor .tns-letter-text--sum { fill: var(--signal-ink, var(--signal)); }
+.scene--tensor .tns-ein-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  animation: tns-dash 1.9s linear infinite;
+}
+.scene--tensor .tns-ein-sum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-ink, var(--signal));
+}
+.scene--tensor .tns-ein-arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.scene--tensor .tns-chip {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+.scene--tensor .tns-chip--sum {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--tensor .tns-chip-dot--shared { fill: var(--accent); }
+.scene--tensor .tns-chip-dot--free { fill: var(--ink); }
+.scene--tensor .tns-chip-dot--sum { fill: var(--signal); }
+.scene--tensor .tns-chip-text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--tensor .tns-ein-note {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  fill: var(--ink-soft);
+}
+
+@keyframes tns-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+@keyframes tns-dash {
+  to { stroke-dashoffset: -18; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--tensor .scene__svg *,
+  .scene--tensor .scene__svg *::before,
+  .scene--tensor .scene__svg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

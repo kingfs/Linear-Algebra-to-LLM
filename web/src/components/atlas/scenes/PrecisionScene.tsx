@@ -11,7 +11,6 @@ const CALLOUT: Record<string, [string, string]> = {
 
 export default function PrecisionScene({ focus, copy }: SceneProps) {
   const callout = copy?.[focus] || CALLOUT[focus] || CALLOUT.format;
-  const is = (k: string) => focus === k;
   const ticks = [
     [120, "1.0"],
     [182, "1.25"],

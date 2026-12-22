@@ -2,7 +2,7 @@
 # 校验与生成见 web/scripts/sync-content.mjs；场景状态契约见 atlas/scenes.json。
 lessons:
   - id: dot-product
-    order: 1
+    order: 2
     scene: vectors
     concept: "1.3"
     source: "01-向量与几何/03-点积.md"
@@ -66,7 +66,7 @@ lessons:
       explanation: '点积对两个向量的长度都敏感：$\mathbf{u}$ 乘 2，所有商品的分数一起乘 2，但原本长度大的商品乘出来的数更大，排序会被长度放大。方向没变、夹角也没变，所以变负和不变都不对；余弦把长度除掉，才只看方向。'
 
   - id: svd-geometry
-    order: 3
+    order: 9
     scene: transform
     concept: "7.1"
     source: "07-SVD/01-SVD的几何.md"
@@ -130,7 +130,7 @@ lessons:
       explanation: 'SVD 是 $A=U\Sigma V^\top$：$V$ 选输入正交方向，$\Sigma$ 沿轴做非负拉伸，$U$ 给出输出椭圆的正交方向。非对称矩阵一样可以做 SVD，椭圆只是可能倾斜；奇异值非负。特征值只对标量矩阵或方阵的特定方向才有意义，不能替代奇异值。'
 
   - id: attention-qkv
-    order: 8
+    order: 15
     scene: attention
     concept: "11.3"
     source: "11-大模型专题/03-Attention-上-QKV.md"
@@ -194,7 +194,7 @@ lessons:
       explanation: "第 $t$ 步的 query 只需要拿来和所有历史 key 打分；它不会在后续步骤再被查询，所以缓存 Q 没有收益。历史 K/V 则会被后续每个新 query 反复使用。K/V 和 Q 的维度通常相同；Q 当然要参与分数计算；缓存 K/V 只是省去重复投影，当前 query 仍要和缓存里的每个 key 算点积。"
 
   - id: cosine-similarity
-    order: 2
+    order: 3
     scene: vectors
     concept: "1.5"
     source: "01-向量与几何/05-余弦相似度.md"
@@ -265,7 +265,7 @@ lessons:
       explanation: '余弦 = u·v/(|u||v|)：长度在分母里被约掉，只剩方向。它的范围是 [-1,1]，0 才表示正交。A 错在忽略归一化；C 错在范围；D 错在把“大”当成“正交”。'
 
   - id: gradient-descent
-    order: 4
+    order: 10
     scene: optimization
     concept: "8.7"
     source: "08-微积分与优化/07-梯度下降与牛顿法.md"
@@ -329,7 +329,7 @@ lessons:
       explanation: '参数量为 P 时，Hessian 有 P² 个元素，解线性方程组是 O(P³) 级别；P 到 10⁹ 时完全不可行。SGD/Adam 用一阶信息配合 warmup、衰减和梯度裁剪。A 错（梯度下降有学习率）；C 错（牛顿法也可用于非凸局部近似，只是不保证全局收敛）；D 错（阻尼/线搜索影响步长，误在“不需要”）。'
 
   - id: pca
-    order: 5
+    order: 11
     scene: distribution
     concept: "9.3"
     source: "09-概率与统计/03-PCA.md"
@@ -393,7 +393,7 @@ lessons:
       explanation: 'D² ≈ 1600 万元素（fp32 约 64 MiB），特征分解是 O(D³)；实际常用 SVD、随机化 SVD 或增量方法，避免显式构造大矩阵。协方差矩阵是对称的；PCA 不限于二维；中心化后的协方差一般仍不是对角阵，否则就不需要 PCA 了。'
 
   - id: whitening
-    order: 6
+    order: 12
     scene: distribution
     concept: "9.4"
     source: "09-概率与统计/04-白化.md"
@@ -466,7 +466,7 @@ lessons:
       explanation: '白化用 Σ^{-1/2} 做旋转和缩放，去掉的是维度之间的相关性；LayerNorm 对每个 token 独立算一个标量均值和方差，不改变跨维相关结构。A 错（两者都做方差归一）；C 错；D 错（白化需要估计/分解 Σ 或等价求解）。'
 
   - id: kv-cache
-    order: 9
+    order: 16
     scene: memory
     concept: "11.7"
     source: "11-大模型专题/07-KVCache.md"
@@ -530,7 +530,7 @@ lessons:
       explanation: '每层、每个头要存 K 和 V 各 d_k=128 个 fp16，一共 2×128×2B=512B；32 个头 =16KiB。再乘 32 层 = 512KiB/token。A 漏了 V 和头数；C 多乘了一次头数；D 错：生成时用的是当前 token 的新 Q，历史 K/V 才是被反复读取并缓存的。'
 
   - id: inference-math
-    order: 10
+    order: 19
     scene: memory
     concept: "13.1"
     source: "13-推理服务/01-推理的数学.md"
@@ -601,7 +601,7 @@ lessons:
       explanation: 'KV 大小 ≈ 2 × H_kv × d_k × L × T × bytes；混合架构可以用滑动窗口或状态空间把很多层的 KV 限制为固定窗口/状态，所以同样的上下文也小得多。题中没有量化格式差异的依据；小模型也有 KV Cache（只是结构不同）；精度低不会自动压缩 KV。'
 
   - id: deployment-choice
-    order: 11
+    order: 20
     scene: decision
     concept: "13.5"
     source: "13-推理服务/05-选型与部署.md"
@@ -672,7 +672,7 @@ lessons:
       explanation: '选型是带约束的决策：预算、合规、上下文、并发、P95、质量都要进同一张表；公开榜只做初筛，最终要用自己的流量试点。A 忽略约束；C 忽略上下文/并发与 harness；D 偷换概念：量化能省显存，但模型规模、KV、上下文和精度仍可能不满足。'
 
   - id: eval-math
-    order: 12
+    order: 21
     scene: decision
     concept: "14.1"
     source: "14-模型评测/01-评测的数学.md"
@@ -743,7 +743,7 @@ lessons:
       explanation: '72±3 与 70±3 的重叠区间说明这 2 分差异可能在采样误差范围内。同版本、同 harness 只保证“可比”，不会消除随机性；要点是增加样本/重复实验，或在自己的验收集上确认。A、C 结论过强；D 与数据无关，也不成立。'
 
   - id: read-the-table
-    order: 13
+    order: 22
     scene: decision
     concept: "14.7"
     source: "14-模型评测/07-读表与选型.md"
@@ -814,7 +814,7 @@ lessons:
       explanation: '不同 harness、不同题集版本意味着两个分数不可直接比较——同名基准也可能因为 harness 不同而差很多。先对齐条件，或在统一 harness/自建集上复测。A、C、D 都把不可比的数字当成了结论。'
 
   - id: float-precision
-    order: 7
+    order: 13
     scene: precision
     concept: "10.1"
     source: "10-数值线性代数/01-浮点数与误差.md"
@@ -876,3 +876,592 @@ lessons:
         - '因为加法在 fp32 中会自动提升成 fp64'
       answer: 1
       explanation: '1e9 介于 2^29 与 2^30 之间，fp32 的 ulp 为 2^(29-23)=64；加 1 远小于半个 ulp（32），结果舍入回 1e9。fp32 最大值约 3.4e38，远没溢出；它也能表示非 2 的幂；fp32 运算不会自动提升成 fp64。'
+
+  - id: tensor-shapes
+    order: 1
+    scene: tensor
+    concept: "0.3"
+    source: "00-准备/03-标量向量矩阵张量.md"
+    title: "标量到张量：按轴读形状"
+    subtitle: "先数下标，再谈语义"
+    summary: "从 0 个下标到 [B,T,D]，用轴与形状读出每个维度；reshape 改解释、transpose 换顺序，einsum 给轴起名。"
+    minutes: 8
+    difficulty: 1
+    steps:
+      - focus: scalar
+        title: "0 个下标：从标量开始"
+        body: |-
+          先别急着问「这是什么张量」，只问一件事：要几个下标才能定位一个数？一个数（比如一次曝光值或一个 loss）不需要下标，形状写成 `[]`，它是 0 阶标量；图上只有一个点，没有任何轴。
+
+          轴是「一种分类维度」，形状是每种分类各有几项。标量没有轴，只有一个元素；后面每增加一个下标，就是给数多加一种分类方式。
+        note: "先数下标：0 个下标是标量，形状是空元组 []。"
+      - focus: vector
+        title: "1 个下标：一根轴上的向量"
+        body: |-
+          给数加一个下标 `x[i]`，就得到向量；形状 `[3]` 表示 i 能取 3 个值。一维张量只有一根轴，轴上每个位置放一个特征或通道，图上被打亮的轴就是它。
+
+          一个 token 的隐藏状态是 `[D]`；4000×3000 的灰度图若按一维排开是 `[12000000]`，但行列结构已经丢了。向量只记录有哪些位置，不记录怎么分组。
+        note: "一根轴只回答「取第几个」；[D] 的隐藏状态就是 D 维向量。"
+      - focus: matrix
+        title: "2 个下标：行与列"
+        body: |-
+          再加一个下标 `A[i,j]` 就是矩阵：形状 `[m,n]`，i 定位行、j 定位列，元素数是 m×n。`[T,D]` 读成 T 个 token、每个一行 D 维特征；`[2,2]` 就是两行两列。
+
+          两个下标各对应一种分类维度；行优先还是列优先，会改变同一对 (i,j) 落在内存的哪里。也别把轴数（阶）和矩阵的秩混了：`[2,3]` 的矩阵阶为 2，秩却可能是 1。
+        note: "两个下标分别对应行与列；元素数 = 两轴长度之积。"
+      - focus: tensor
+        title: "3 个以上下标：轴是分类维度"
+        body: |-
+          三个以上下标就是高阶张量：轴是分类维度，形状是每种分类各有几项。`[B,T,D]` 里 B 是句子序号、T 是 token 序号、D 是特征维；`X[2,7,100]` 就是第 3 句、第 8 个 token、第 101 维特征。
+
+          12 帧三通道 RAW 是 `[12,3,3000,4000]`，单帧 72 MB、12 帧约 864 MB；总元素数是四轴长度之积。阶是轴的个数，别和矩阵的秩混了。
+        note: "阶 = 轴的个数，不是矩阵的秩；元素总数 = 各轴长度之积。"
+      - focus: batch
+        title: "batch 轴：并行打包，不是特征"
+        body: |-
+          batch 轴把 B 个样本打包并行算，不参与特征语义，所以放最左边。`A: [B,m,n]` 与 `B: [n,p]` 相乘只作用在最后两维，得 `[B,m,p]`；对 batch 求和是统计操作，不是模型的一部分。
+
+          多头注意力把 `[B,T,D]` 先 `reshape(B,T,H,d_k)` 再 `transpose(1,2)` 得 `[B,H,T,d_k]`，让每个头在最后两维打分。元素数不变，因为 H·d_k=D；reshape 只改解释、transpose 才换轴。广播从最右轴对齐：`[B,T,D]+[D]` 合法，`[B,T,D]+[B,D]` 因 T 对不上 B 而失败。
+        note: "batch 轴最左、不参与特征语义；reshape 只改解释、transpose 才换轴顺序。"
+      - focus: einsum
+        title: "给轴起名：别让形状对、语义错"
+        body: |-
+          形状检查只证明元素数和轴长度对得上，证明不了轴的含义对。把 `[B,C,H,W]` 当 `[B,H,W,C]` 索引，形状检查照样通过，通道与空间却互换了位置，输出成了色彩错乱的马赛克；把 `[B,H,T,d_k]` 与 `[B,T,H,d_k]` 混用，每个头拿到的是别的 token 的特征。
+
+          兜底是给轴起名：签名里写明布局，或用 einsum 把轴标成 `bchw`、`bhid,bhjd->bhij`，再用小例子断言输出形状。记住两个常见误读：`reshape` 不重排元素，广播也不会自动对齐所有维度。
+        note: "形状只保证对得上，轴名才保证语义对；用 einsum 标轴并断言形状。"
+    check:
+      prompt: "相机把 12 帧三通道图像存成 `[12,3,3000,4000]`。如果代码把它当成 `[12,3000,4000,3]` 来解释，最可能发生什么？"
+      options:
+        - "元素总数变了，加载时就会立刻报形状错误"
+        - "reshape 会自动重排元素，所以只要换回正确形状就没事"
+        - "元素总数和形状检查都可能通过，但通道与空间轴错位，输出会出现色彩错乱的马赛克"
+        - "广播会从最右轴自动纠正轴顺序，所以结果不变"
+      answer: 2
+      explanation: "两个形状的元素数都是 12×3×3000×4000，只检查形状或大小不一定报错；把 [B,C,H,W] 当 [B,H,W,C] 索引会让通道被当空间、空间被当通道，输出是色彩错乱的马赛克。A 错在元素总数并没有变；B 错在 reshape 只改索引解释、不移动数据，顺序不会自动恢复；D 错在广播只从最右轴对齐做扩展（相等或为 1），不会重排或纠正轴的语义。兜底：在签名里写明布局，或用 einsum 给轴起名（如 bchw）并在小例子上验证。"
+
+  - id: basis-dimension
+    order: 4
+    scene: space
+    concept: "2.4"
+    source: "02-向量空间/04-基与维数.md"
+    cover: basis-dimension.svg
+    title: "基与维数：最少的坐标轴"
+    subtitle: "又够又不多，才叫基"
+    summary: "8 个传感器只剩 3 个独立方向：张成回答够不够，无关回答多不多，基配合维数给出唯一坐标。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: span
+        title: "够不够：张成能覆盖多少"
+        body: |-
+          8 个气体传感器把读数送进 8 维空间，但先把问题缩成一句：一组向量的所有线性组合能到达哪里？那就是它们的张成（span）。平面上两条不共线的向量，组合起来就能覆盖整个平面。
+
+          图上的 span 区域就是这两个方向能到的全部地方。张成只回答「够不够」：如果读数落在张成之外，这组方向就表示不了它；它还回答不了这些方向里有没有多余的。
+        note: "张成回答「够不够」；先看一组方向的组合覆盖了多大的空间。"
+      - focus: independence
+        title: "多不多：无关才不冗余"
+        body: |-
+          如果一根向量本来就能由其它向量拼出来，例如 $\mathbf{b}_3=\mathbf{b}_1+\mathbf{b}_2$，把它加进组里不会扩大张成空间。图右加入 $\mathbf{b}_3$ 后平面仍是那个平面，只是多出一根「拼出来的」方向。
+
+          线性无关排掉的正是这种冗余：组里没有任何一根能由其余组合得到。张成回答够不够，无关回答多不多；在 $\mathbb{R}^3$ 里塞进第三个共面向量，数出来 3 根，真正独立的方向仍只有 2 个。
+        note: "能由其它向量拼出来的方向是冗余；无关 = 没有一根能由其余拼出。"
+      - focus: basis
+        title: "又够又不多：基与维数"
+        body: |-
+          既线性无关、又张成整个空间的一组向量就是基；基里向量的个数叫维数。平面需要 2 根轴，三维空间需要 3 根，8 个传感器在这个工况下近似只有 3 个独立响应方向。
+
+          图左的 $\mathbf{b}_1,\mathbf{b}_2$ 既覆盖平面又互不冗余，所以是一组基。基不要求互相垂直、也不要求单位长度：斜坐标系同样合法，只是算投影更麻烦。
+        note: "基 = 无关 + 张成；维数 = 基向量个数，同一空间换任何基都不变。"
+      - focus: coordinates
+        title: "坐标：相对某组基的唯一系数"
+        body: |-
+          给定基 $\mathcal{B}=\{\mathbf{b}_1,\dots,\mathbf{b}_n\}$，每个 $\mathbf{v}$ 唯一写成 $\mathbf{v}=c_1\mathbf{b}_1+\cdots+c_n\mathbf{b}_n$；系数 $[\mathbf{v}]_{\mathcal{B}}$ 就是坐标，基矩阵按列排成 $P$ 时 $[\mathbf{v}]_{\mathcal{B}}=P^{-1}\mathbf{v}$。
+
+          坐标依赖基，向量本身不变；图右加入 $\mathbf{b}_3=\mathbf{b}_1+\mathbf{b}_2$ 后坐标不再唯一，正说明基必须无关。传感器例子里取 SVD 的前 3 个右奇异向量作正交基 $B$，每个样本压成 $\mathbf{c}=B^\top\mathbf{x}\in\mathbb{R}^3$，坐标一次点积就能算。
+        note: "坐标依赖基；换基系数变、向量不变，非正交基要解方程而不是直接点积。"
+      - focus: rank
+        title: "维数是空间的属性，不是向量个数"
+        body: |-
+          同一个空间的所有基大小相同（Steinitz 交换引理），所以维数不依赖基，是空间的内在属性。矩阵的秩就是列空间的维数；零空间维数 = 未知数个数 − 秩，如 $\begin{bmatrix}1&2&3\\2&4&6\end{bmatrix}$ 秩为 1、零空间维数为 2。
+
+          反事实：$\mathbb{R}^3$ 里的 $(1,0,0)$、$(0,1,0)$、$(1,1,0)$ 按个数会说 3 维，可它们都躺在 $z=0$ 平面里，真正维数是 2；再多写 97 个共面向量，张成空间仍是 2 维。维数不能靠数输入了几根向量。
+        note: "秩/维数看独立方向数；数向量个数会把冗余方向也算进去。"
+      - focus: subspace
+        title: "子空间与有效维数：随数据而变"
+        body: |-
+          若 $S\subseteq V$ 是子空间，则 $\dim S\le\dim V$，等号只在 $S=V$ 时成立；零空间 $\{\mathbf{0}\}$ 维数为 0。传感器读数所在的 3 维子空间只是 8 维空间的一部分，把 8 维压到 3 维能省约 62.5% 存储。
+
+          但这 3 维是「这批气体、这个浓度区间」的有效维数，不是出厂参数：高浓度饱和或换气体时，第 4 个方向可能冒出来。在线用残差 $\|\mathbf{x}-B\mathbf{c}\|$ 超限报警并回退到 8 维原始数据才是闭环；大模型 $D=4096$ 的名义维度，有效维数也可能只有几十到几百。
+        note: "有效维数随数据/工况变；用残差监控子空间外的新方向，别把它当固定超参。"
+    check:
+      prompt: '在 $\mathbb{R}^3$ 里取 100 个向量，全都落在 $z=0$ 平面内，并且包含 $(1,0,0)$ 与 $(0,1,0)$。它们张成的子空间维数是多少？'
+      options:
+        - '2：它们都落在 $z=0$ 平面里，而 $(1,0,0)$ 与 $(0,1,0)$ 已经张成整个平面'
+        - '100：100 个向量就贡献 100 个维度'
+        - '3：它们在 $\mathbb{R}^3$ 里，所以张成整个三维空间'
+        - '无法确定：必须先正交化成互相垂直的单位向量才能数维数'
+      answer: 0
+      explanation: '这 100 个向量全在 $z=0$ 平面内，其中 $(1,0,0)$ 与 $(0,1,0)$ 线性无关且张成整个平面，其余向量都落在这个张成里，所以张成空间维数是 2。B 错在把向量个数当维数：维数是最大无关组（基）的大小，冗余向量不增加维数。C 错在把所在空间 $\mathbb{R}^3$ 的维数当成这组向量的张成维数；向量在 $\mathbb{R}^3$ 里不代表张成整个 $\mathbb{R}^3$。D 错在把正交/单位当成定义要求：正交化只是让坐标好算，不改变张成空间，例如 $(1,1)$ 与 $(1,-1)$ 就是 $\mathbb{R}^2$ 的一组基。'
+
+  - id: einsum-shapes
+    order: 18
+    scene: tensor
+    concept: "12.1"
+    source: "12-进阶/01-张量与einsum.md"
+    cover: einsum.svg
+    title: "einsum：把形状写成下标公式"
+    subtitle: "字母命名轴，输出决定求和"
+    summary: "从内积到多头注意力，用字母标出共享轴与求和轴；形状对不等于语义对，收缩顺序还决定乘加量。"
+    minutes: 9
+    difficulty: 2
+    sceneCopy:
+      scalar: ['标量', '输出没有自由字母：如 "i,i->" 得到内积，0 阶']
+      vector: ['向量', '"ij->i" 留一根轴；"ii->i" 取同一张量的对角线']
+      matrix: ['矩阵', '"ik,kj->ij"：k 求和，i、j 保留；输出顺序即轴序']
+      tensor: ['注意力分数', 'b,h 共享保留；d 求和；i,j 自由 → [B,H,T,T]']
+      batch: ['轴序陷阱', 'b,h 共享；写成 ->bhji 形状仍对，语义变成转置']
+      einsum: ['收缩与对拍', '显式写 ->；T=2 对拍；收缩顺序可差 100 倍乘加']
+    steps:
+      - focus: scalar
+        title: "先定规则：哪些字母保留，哪些求和"
+        body: |-
+          einsum 给每个输入张量的每个轴起一个字母：输出里出现的字母是保留的自由轴，只在输入里出现的字母被求和。所以 `"i,i->"` 把两个向量逐项相乘再求和，得到内积；`"ii->"` 是取对角线再求和，也就是迹：两者都落到一个 0 阶标量。
+
+          图上的一个点对应没有自由轴的结果。先把「输出有什么字母」读出来，再谈形状：自由轴的长度决定输出形状。
+        note: "输出没有字母就是标量；输入有、输出没有的字母一定是求和轴。"
+      - focus: vector
+        title: "一个自由轴：行和与对角线"
+        body: |-
+          只保留一个字母时，输出是一阶张量（向量）。`"ij->i"` 对 j 求和，得到每行的和；`"ii->i"` 是同一张量内字母重复，表示取对角线元素。
+
+          注意区分两种重复：同一输入内重复（`"ii->i"`）是取对角；跨输入重复（如 `"i,i->"`）是两轴对齐相乘。图上留下的那根轴，就是输出向量的方向。
+        note: "同张量内重复 = 对角线；跨张量重复 = 对齐相乘。"
+      - focus: matrix
+        title: "两个自由轴：把矩阵乘读成下标"
+        body: |-
+          `"ik,kj->ij"` 里 k 只在输入出现、所以被求和，i 与 j 保留，输出是 `[m,p]` 矩阵；这就是矩阵乘。批量版本 `"bik,bkj->bij"` 保留共享的 batch 轴 b，每个 batch 各自做一次矩阵乘。
+
+          输出字母的顺序也重要：`"ij->ji"` 是转置，`"i,j->ij"` 是外积。图上两输入的共享字母对齐相乘，输出形状由自由字母的长度决定。
+        note: "输出字母顺序决定结果轴顺序；显式写 ->，别让隐式规则把共享轴也求和掉。"
+      - focus: tensor
+        title: "四个轴：多头注意力写成一个式子"
+        body: |-
+          取 Q、K 形状 `[B,H,T,d]`。`"bhid,bhjd->bhij"` 中 b、h 在两输入里重复并保留为共享轴，d 只在输入出现、被求和，i、j 是自由轴，所以 S 形状是 `[B,H,T,T]`；再用 `"bhij,bhjd->bhid"` 对 j（key 位置）求和，得到加权输出。
+
+          在 `[B,H,T,d]=[8,32,2048,128]` 上，`[B,H,T,T]` 有约 $1.07\times10^9$ 个元素，fp16 要约 2.15 GB。图上的共享轴 b、h，被收缩的 d，保留的 i、j，正对应这个式子。
+        note: "b,h 共享保留，d 求和，i,j 自由；S 是 [B,H,T,T]，显存随 T² 增长。"
+      - focus: batch
+        title: "形状对了，语义也会错"
+        body: |-
+          b、h 是共享轴而不是求和轴，可输出字母顺序也会捣乱：把打分写成 `"bhid,bhjd->bhji"`，得到的其实是 S 的转置。形状仍是 `[B,H,T,T]`，softmax 后每行和仍是 1，框架不报错；但 softmax 现在沿 query 轴求和，语义从「每个 query 找 key」变成「对 query 平均」。
+
+          不管 H、T 多大，两种写法的形状都是 `[B,H,T,T]`，形状断言抓不住；必须用 T=2 的非对称小例子对拍，才看得到输出从 $(0.731,0.269)$ 变成 $(0.5,0.5)$。图上的 b、h 都是共享轴，写错顺序形状不会救你——要显式写 `->`、断言输出形状，并保留循环版参考实现。
+        note: "行和为 1 只证明归一化，不证明轴没写反；用 T=2 非对称例子对拍。"
+      - focus: einsum
+        title: "写成公式之后：收缩顺序与兜底"
+        body: |-
+          einsum 只声明下标关系，不承诺计算顺序。`"ij,jk,kl->il"` 取 i=1000、j=10、k=1000、l=10：先算前两个得 `[1000,1000]` 中间张量、约 $2\times10^7$ 次乘加；先算后两个只需 `[10,10]`、约 $2\times10^5$ 次，差 100 倍。图上先合并哪两个输入，决定中间块大小。
+
+          兜底是把 einsum 当参考实现：显式写 `->`、断言输出形状、用 T=2 循环版对拍；简单矩阵乘用 `@`/`bmm`，复杂表达式用 `opt_einsum` 搜路径。中间张量还会被物化：前向 S 约 2.15 GB，反向同时留 S 与 A 约 4.3 GB，32 层全留约 137 GB——烧显存时就换 fused kernel。
+        note: "einsum 声明算什么，不保证怎么算最快；先看中间张量与收缩顺序，再决定是否换 kernel。"
+    check:
+      prompt: '在 T=2 的小例子上，把注意力打分写成 `"bhid,bhjd->bhji"`，与正确写法 `"bhid,bhjd->bhij"` 相比，哪项正确？'
+      options:
+        - '会立刻报形状错误，因为输出字母顺序不合法'
+        - '输出形状仍是 $[B,H,T,T]$，但它拿到的是 $S$ 的转置：形状检查与行和都为 1 都通过，注意力语义却从「query 找 key」变成「对 query 平均」'
+        - '只有 $H\neq T$ 时才会出错；$H=T$ 时转置不再改变结果'
+        - '只要 softmax 后每行和仍为 1，就说明计算结果没有变化'
+      answer: 1
+      explanation: '输出字母只是重排轴，形状仍是 $[B,H,T,T]$，不会因顺序报错；`->bhji` 得到的是 $S^\top$。在 T=2 的例子中，正确写法的 $S=\begin{bmatrix}1&0\\1&0\end{bmatrix}$ 经行 softmax 得 $\begin{bmatrix}0.731&0.269\\0.731&0.269\end{bmatrix}$，乘 $V=I_2$ 后两行都是 $(0.731,0.269)$；写成 `->bhji` 后 $S^\top=\begin{bmatrix}1&1\\0&0\end{bmatrix}$，softmax 成 $\begin{bmatrix}0.5&0.5\\0.5&0.5\end{bmatrix}$，输出变成 $(0.5,0.5)$。A 错在输出顺序不合法不会报错；C 错在转置始终改变语义，与 $H$、$T$ 是否相等无关，$H=T$ 也不会让 $S$ 等于 $S^\top$；D 错在行和为 1 只说明归一化，不说明 softmax 作用在哪个轴上。'
+
+  - id: matrix-vector
+    order: 5
+    scene: linear-map
+    concept: "3.2"
+    source: "03-矩阵与线性映射/02-矩阵乘向量.md"
+    cover: matrix-vector-columns.svg
+    title: "矩阵乘向量：列组合、行点积与空间变换"
+    subtitle: "三种算法，同一个结果"
+    summary: '$A\mathbf{x}$ 既是列的加权和、每行点积，也是对空间的一次变换；线性层实际是仿射。'
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: input
+        title: "先看输入：一组系数"
+        body: |-
+          设 $A\in\mathbb{R}^{m\times n}$、$\mathbf{x}\in\mathbb{R}^n$。把 $\mathbf{x}$ 想成配方里的用量：它不直接是输出的某个分量，而是告诉我们怎么混合 $A$ 的各列。
+
+          图上的输入向量 $\mathbf{x}=(1,2)$ 就是两个系数。它先被摆进平面，接下来要看的不是「逐项相乘」，而是它如何决定各列的用量。
+        note: '输入是各列的用量，不是输出的某个分量；先核对形状 $(m\times n)(n\times1)=(m\times1)$。'
+      - focus: basis
+        title: "基向量去哪，列就是什么"
+        body: |-
+          矩阵只看两个标准基向量就够了：$\mathbf{e}_1=(1,0)^\top$ 被送到 $A\mathbf{e}_1=\mathbf{a}_1$，$\mathbf{e}_2=(0,1)^\top$ 被送到 $\mathbf{a}_2$。所以 $A$ 的两列就是基向量的像。
+
+          在机械臂上，$J$ 的第 $j$ 列正是「只动第 $j$ 个关节、其余锁死」时末端的速度方向，列长就是该关节的力臂。图上两根基向量箭头分别指向这两列。
+        note: "先看基向量的像：矩阵的列不是普通数字，是基向量被搬到的位置。"
+      - focus: columns
+        title: "列组合：按系数加权相加"
+        body: |-
+          把 $A$ 按列分块 $A=[\mathbf{a}_1\ \mathbf{a}_2]$，则 $A\mathbf{x}=\sum_j x_j\mathbf{a}_j$。输入 $(1,2)$ 就是取 1 份第一列、2 份第二列：$1(2,1)^\top+2(1,3)^\top=(4,7)^\top$。
+
+          图上平行四边形由两列张成，对角线就是 $A\mathbf{x}$。每个输入分量只决定自己的列出多少力，输出是这些贡献的叠加。
+        note: "输入分量 $x_j$ 是第 $j$ 列的权重，不与第 $j$ 个输出分量一一对应。"
+      - focus: combine
+        title: "行点积与列组合，为什么合到同一个数"
+        body: |-
+          同一矩阵也能按行看：$(A\mathbf{x})_i=\sum_j a_{ij}x_j$，输出第 $i$ 个分量是第 $i$ 行与 $\mathbf{x}$ 的点积。第一行 $(2,1)$ 与 $(1,2)$ 点积得 4，第二行 $(1,3)$ 得 7。
+
+          两种算法只是同一个和式的不同分组，结果都是 $(4,7)^\top$。线性性 $A(\alpha\mathbf{x}+\beta\mathbf{y})=\alpha A\mathbf{x}+\beta A\mathbf{y}$ 也来自这里：每个输入维度都参与每个输出分量。
+        note: "列组合与行点积必须一致；把输出写成只看对应输入，就把跨维耦合删掉了。"
+      - focus: transform
+        title: "几何上：一次线性变换"
+        body: |-
+          把 $A$ 当动作：$\mathbf{e}_1\mapsto(2,1)^\top$、$\mathbf{e}_2\mapsto(1,3)^\top$，单位正方形被拉成顶点 $(0,0),(2,1),(3,4),(1,3)$ 的平行四边形，输入点 $(1,2)$ 被搬到 $(4,7)$。
+
+          线性映射要求原点不动：$A\mathbf{0}=\mathbf{0}$。线性层实际算的是 $W\mathbf{x}+\mathbf{b}$；只要 $\mathbf{b}\neq\mathbf{0}$，原点就被整体搬到 $\mathbf{b}$，它是仿射映射，不是严格线性。
+        note: "先看原点是否被搬走；带偏置的线性层是仿射，不是线性映射。"
+      - focus: inverse
+        title: "反过来问：已知输出，能找回输入吗？"
+        body: |-
+          若 $A$ 是方阵且可逆，$A\mathbf{x}=\mathbf{y}$ 可以反解出 $\mathbf{x}=A^{-1}\mathbf{y}$。但 $A$ 接近不可逆时，$A^{-1}$ 会把微小噪声放大 $\kappa(A)$ 倍：机械臂的 $J$ 在奇异位形附近，解出的关节速度可能从正常值飙到 $10^3$ rad/s。
+
+          工程兜底不是硬乘 $J^{-1}$，而是阻尼最小二乘 $J^\top(JJ^\top+\lambda I)^{-1}$，或对解限幅；代价是末端速度略小于目标。图上逆过程越不稳定，越需要这层保护。
+        note: "只有方阵可逆才能反解；条件数大时先想约束或阻尼，别直接乘逆矩阵。"
+    check:
+      prompt: '取 $A=\begin{bmatrix}2&1\\1&3\end{bmatrix}$、$\mathbf{x}=(1,2)^\top$。下面哪种理解正确？'
+      options:
+        - '把 $A$ 与 $\mathbf{x}$ 的对应分量逐项相乘，得到 $(2,2)^\top$'
+        - '因为第 2 列对应输出的第 2 个分量，所以它只影响 $(A\mathbf{x})_2$'
+        - '$A\mathbf{x}$ 是取 1 份第一列、2 份第二列相加得 $(4,7)^\top$，也等于每一行与 $\mathbf{x}$ 做点积'
+        - '只要 $\mathbf{b}\neq\mathbf{0}$，$W\mathbf{x}+\mathbf{b}$ 仍是线性映射，因为对 $\mathbf{x}$ 是线性的'
+      answer: 2
+      explanation: 'A 错在把矩阵乘向量当成逐元素乘（Hadamard 积）：后者要求同形状且会删掉跨维耦合。这里列组合 $1(2,1)^\top+2(1,3)^\top=(4,7)^\top$，行点积 $2\cdot1+1\cdot2=4$、$1\cdot1+3\cdot2=7$。B 错在把列与输出分量一一对应，实际第 2 列同时贡献两个输出分量。C 对：列组合与行点积是同一和式的两种分组。D 错：线性映射必须 $T(\mathbf{0})=\mathbf{0}$，偏置让原点移到 $\mathbf{b}$，所以 $W\mathbf{x}+\mathbf{b}$ 是仿射。'
+
+  - id: determinant
+    order: 7
+    scene: determinant
+    concept: "5.1"
+    source: "05-行列式/01-行列式几何.md"
+    cover: determinant.svg
+    title: "行列式：体积缩放因子与定向"
+    subtitle: "面积变大几倍，有没有翻面"
+    summary: '行列式把单位体积放大 $|\det A|$ 倍，符号记录定向；$\det=0$ 就是至少一个方向被压没。'
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: square
+        title: "先摆出单位正方形"
+        body: |-
+          二维里，单位正方形的面积是 1。矩阵 $A=[\mathbf{a}_1\ \mathbf{a}_2]$ 作用后，它变成由两列张成的平行四边形。行列式先回答一个问题：这块面积被放大成多少，方向有没有翻？
+
+          图上的单位正方形是基准，不是一般图形。因为变换是线性的，每个小区域的面积都按同一个倍率缩放，所以看这一个方格就够。
+        note: "先盯住单位正方形：基准面积 1，后面只看它被换成多大。"
+      - focus: transform
+        title: "乘上 A：正方形变成平行四边形"
+        body: |-
+          以 $A=\begin{bmatrix}3&1\\1&2\end{bmatrix}$ 为例，四个顶点 $(0,0),(1,0),(0,1),(1,1)$ 被送到 $(0,0),(3,1),(1,2),(4,3)$，按顺序围成平行四边形。
+
+          用叉积或鞋带公式算它的有向面积，得到 $3\times2-1\times1=5$，正好等于 $\det A$。图上的边不再是原来的直角，但面积关系被完整保留。
+        note: "正方形被拉斜没关系：平行四边形面积才是该看的量。"
+      - focus: columns
+        title: "两列就是平行四边形的两条边"
+        body: |-
+          取 $A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$，两列 $\mathbf{u}=(a,c)$、$\mathbf{v}=(b,d)$ 张成平行四边形的两条邻边。二维叉积给出 $\det A=ad-bc$，也就是有向面积。
+
+          这个公式对任意二阶矩阵都成立：剪切 $\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 的 $\det=1$，底和高都没变，面积仍为 1；缩放 $\operatorname{diag}(2,3)$ 的 $\det=6$，面积变 6 倍。
+        note: "先认两列是边，再用「主对角积减副对角积」；它不只是对角线乘积。"
+      - focus: area
+        title: "绝对值管大小：体积的汇率"
+        body: |-
+          $|\det A|$ 就是体积缩放倍率：$\operatorname{Vol}(A\Omega)=|\det A|\operatorname{Vol}(\Omega)$。三维里 $\operatorname{diag}(1.5,1.5,1.5)$ 把 0.3168 m³ 的绑定盒放大成 1.0692 m³，质量从 317 kg 变成 1069 kg。
+
+          变量替换时密度要除以 $|\det J|$：$p_X(\mathbf{x})=p_Z(\mathbf{z})/|\det J_f(\mathbf{z})|$，不除密度积分就不再是 1。注意 $|\det|$ 大不等于矩阵「病态」：$\operatorname{diag}(100,0.01)$ 的 $\det=1$，条件数却是 $10^4$。
+        note: '体积乘 $|\det|$；密度换元反而除以 $|\det|$，两者别搞反。'
+      - focus: sign
+        title: "符号管定向：有没有照镜子"
+        body: |-
+          面积本身非负，负号记录的是定向：$\det>0$ 时逆时针仍是逆时针；$\det<0$ 时两条边顺序反过来，像照镜子。反射 $\operatorname{diag}(1,-1)$ 的 $\det=-1$，保面积但翻定向；旋转 $\det=1$，保面积也保定向。
+
+          引擎里镜像缩放 `scale=(-1,1,1)` 的 $\det=-1$：法线朝向和切空间手性要一起修正，物理体积则用 $|\det|$；漏掉符号会让质量变负、求解器把角色往下拽。剪切 $\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 的 $\det=1$，只保面积，不保形状也不等于旋转。
+        note: '看到 $\det<0$，先找定向或手性哪一步要翻转；正负号不能取绝对值了事。'
+      - focus: singular
+        title: "det = 0：至少一个方向被压没"
+        body: |-
+          $\det A=0$ 等价于两列线性相关，也等价于存在非零 $\mathbf{z}$ 使 $A\mathbf{z}=\mathbf{0}$，即至少一个方向被压没。例子 $G=\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的两列共线，单位正方形被压到直线 $y=2x$ 上，面积变成 0。
+
+          所以 $\det=0$ 是降维、不可逆，不是「元素都很小」；反过来，旋转矩阵的对角线乘积可以是 0，但它 $\det=1$，完全可逆。判断奇异要看列是否线性相关，而不是只看数字大小。
+        note: "det=0 先查列是否共线或线性相关；元素大不大不能当判据。"
+    check:
+      prompt: '设 $M=\begin{bmatrix}1&2\\2&4\end{bmatrix}$，$R=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$（90° 旋转）。下面哪项判断正确？'
+      options:
+        - '$M$ 的元素都不小，所以可逆；$R$ 的对角元乘积为 0，所以奇异'
+        - '$M$ 两列共线，$\det M=0$，把平面压成直线；$R$ 是旋转，$\det R=1$，保面积也保定向'
+        - '$\det M=0$ 说明 $M$ 的所有元素都很小，接近零矩阵'
+        - '$R$ 的 $\det=0$，说明 90° 旋转把一个方向压没了'
+      answer: 1
+      explanation: 'A 错：$M$ 的元素并不小，但两列 $(1,2)$ 与 $(2,4)$ 共线，$\det M=1\cdot4-2\cdot2=0$，奇异；用对角线乘积判断 $R$ 会得到 $0\times0=0$，把可逆旋转误判成奇异。B 对：$M$ 把基向量送到同一条直线 $y=2x$ 上，面积 0；$R$ 的 $\det R=\cos^2 90^\circ+\sin^2 90^\circ=1$，可逆且保面积、保定向。C 错：$\det=0$ 等价于列线性相关或降维，元素大小不是判据。D 错：$R$ 可逆，$\det R=1$，没有方向被压没；$\det=0$ 的是 $M$。'
+
+  - id: eigenvalue
+    order: 8
+    scene: eigen
+    concept: "6.1"
+    source: "06-特征值/01-特征值与特征向量.md"
+    cover: eigenvectors.svg
+    title: "特征值与特征向量：不转向的方向"
+    subtitle: "矩阵只在这几条线上原地伸缩"
+    summary: '$A\mathbf{v}=\lambda\mathbf{v}$：找到不被转歪的方向，特征值就是该方向上的伸缩倍数；够多时可对角化。'
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: grid
+        title: "先看整个网格怎么动"
+        body: |-
+          把矩阵 $A$ 作用在整个平面上，网格会被整体拉伸、剪切或旋转。多数方向都会被推歪；单位圆通常会被压成椭圆，而这组椭圆半轴是奇异值，不是特征值。
+
+          只有当 $A$ 是对称矩阵时，椭圆的长短轴才是不转向的特征方向。特征值问的是另一件事：有没有某些方向，变换后仍留在原来那条直线上？
+        note: "先区分两件事：椭圆半轴是奇异值；特征值只谈「不转向的方向」。"
+      - focus: vector
+        title: "挑一个非零向量来试"
+        body: |-
+          取一个非零向量 $\mathbf{v}$，看 $A\mathbf{v}$ 落在哪里。绝大多数 $\mathbf{v}$ 会被转离原来的直线；但若 $A\mathbf{v}$ 恰好与 $\mathbf{v}$ 共线，就说明这个方向被「单独拎出来」了。
+
+          零向量不参与：$A\mathbf{0}=\lambda\mathbf{0}$ 对任何 $\lambda$ 都成立，无法区分任何方向。所以定义要求 $\mathbf{v}\neq\mathbf{0}$，特征向量代表的是一整条直线，而不是一个箭头。
+        note: '先排掉零向量；再问 $A\mathbf{v}$ 与 $\mathbf{v}$ 是否共线。'
+      - focus: transform
+        title: "乘上 A：多数方向会被转歪"
+        body: |-
+          看 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ 反复作用在 $\mathbf{x}_0=(1,0)$：$(1,0)\to(2,1)\to(5,4)\to(14,13)$，长度每步约乘 3；与 $(1,1)$ 的夹角从 $45^\circ$ 缩到 $18.4^\circ\to6.3^\circ\to2.1^\circ$。
+
+          原因是初始向量可拆成特征方向的混合，各方向每步按 $\lambda_i^k$ 重新分配权重；绝对值最大的特征值逐渐压倒其它项，长期方向就趋于它的特征向量。
+        note: '大多数向量每步都转向；长期方向由 $|\lambda|$ 最大的特征方向主导。'
+      - focus: direction
+        title: "不转向的方向：特征向量"
+        body: |-
+          若存在非零 $\mathbf{v}$ 和标量 $\lambda$ 使 $A\mathbf{v}=\lambda\mathbf{v}$，则 $\lambda$ 是特征值、$\mathbf{v}$ 是对应特征向量。$A$ 作用后它仍落在同一条直线上：$\lambda>0$ 同向，$\lambda<0$ 反向，但直线不变。
+
+          对 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$，$\det(A-\lambda I)=(2-\lambda)^2-1=(\lambda-3)(\lambda-1)$，得 $\lambda_1=3$、$\lambda_2=1$；对应方向分别是 $(1,1)$ 与 $(1,-1)$，恰好垂直（因为 $A$ 对称）。
+        note: "特征向量是一条方向或直线；不同特征值的特征向量线性无关。"
+      - focus: scale
+        title: "特征值：这条方向上的伸缩倍数"
+        body: |-
+          沿 $\mathbf{v}$ 方向，$A$ 只做数乘：$A\mathbf{v}=\lambda\mathbf{v}$。$\lambda$ 不一定是正的放大倍数：可以是 0（方向被压没）、负数（反向）、模小于 1（收缩），也可能是复数（对应旋转）。
+
+          例中 $3$ 与 $1$ 满足 $\lambda_1+\lambda_2=\operatorname{tr}A=4$、$\lambda_1\lambda_2=\det A=3$。反复乘 $A$ 时，$|\lambda|>1$ 的模式放大，$|\lambda|<1$ 的模式衰减；复特征值 $re^{i\theta}$ 则每步旋转 $\theta$ 再缩放 $r$。
+        note: '先看 $\lambda$ 的符号和模：0、负、小于 1、复数各有几何含义。'
+      - focus: diagonal
+        title: "换到特征基：对角化与稳定性"
+        body: |-
+          把特征向量拼成 $P$，则 $P^{-1}AP=\Lambda$ 对角化；在特征坐标里，$A^k\mathbf{x}_0=\sum_i c_i\lambda_i^k\mathbf{v}_i$，每个方向独立演化。前提是凑得够 $n$ 个线性无关的特征向量，否则只能退而求其次。
+
+          旋转 $90^\circ$ 没有实特征方向（特征值 $\pm i$），剪切 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 只有一个特征方向；所以不是每个矩阵都能对角化。模型里的残差流 $\mathbf{h}_{t+1}=W\mathbf{h}_t$ 也看谱半径 $|\lambda|_{\max}$：正交初始化让 $|\lambda|=1$，避免逐层指数漂移。
+        note: "对角化不是默认成立；先确认特征向量够多，再看谱半径是否稳定。"
+    check:
+      prompt: '对 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$，下面哪项正确？'
+      options:
+        - '$\lambda=3$ 对应特征方向 $(1,1)$，$\lambda=1$ 对应 $(1,-1)$：$A(1,1)=3(1,1)$，$A(1,-1)=(1,-1)$'
+        - '特征值一定是大于 1 的放大倍数，所以 $\lambda$ 不可能取 0 或负数'
+        - '$A$ 对任意非零向量都只改长度不改方向，只是不同方向乘的倍数不同'
+        - '把 $\lambda=3$ 和特征向量 $(1,-1)$ 配成一对，也满足 $A\mathbf{v}=\lambda\mathbf{v}$'
+      answer: 0
+      explanation: 'A 对：$A(1,1)^\top=(3,3)^\top=3(1,1)^\top$，$A(1,-1)^\top=(1,-1)^\top$；特征多项式 $\det(A-\lambda I)=(2-\lambda)^2-1=(\lambda-3)(\lambda-1)$，迹 4、行列式 3 也吻合。B 错：特征值可以为 0（方向被压没）、负数（反向）、模小于 1（收缩）或复数（旋转）。C 错：如 $A(1,0)^\top=(2,1)^\top$ 就已偏离原方向，特征方向只是少数。D 错：特征值和特征向量必须同一次求解；把 $\lambda=3$ 代入 $(A-3I)\mathbf{v}=\mathbf{0}$ 得 $v_1=v_2$，所以 $(1,-1)$ 不对应 $\lambda=3$。'
+
+  - id: least-squares
+    order: 6
+    scene: optimization
+    concept: "4.4"
+    source: "04-线性方程组/04-最小二乘.md"
+    cover: least-squares.svg
+    title: "最小二乘：无解时找最近的投影"
+    subtitle: "残差正交、正规方程与条件数"
+    summary: "方程无解时把目标投影到列空间；从损失、梯度、正规方程、步长到条件数平方，看最小二乘怎么算、何时不稳。"
+    minutes: 9
+    difficulty: 2
+    sceneCopy:
+      landscape: ['损失', 'min ||Ax−b||²：b 不在列空间时找最近点']
+      gradient: ['梯度', '∇f=2Aᵀ(Ax−b)：令其为零得正规方程']
+      step: ['一步', 'x ← x − η∇f：沿负梯度修正系数']
+      step-size: ['步长', 'η 太小慢、太大震荡；曲率由 2AᵀA 定']
+      curvature: ['曲率', 'Hessian 2AᵀA 半正定；牛顿步直达 x̂']
+      stability: ['条件数', 'κ(AᵀA)=κ(A)²：别显式求逆，改用 QR']
+    steps:
+      - focus: landscape
+        title: "无解时，先定义损失"
+        body: |-
+          5000 套房、12 个特征，$A\mathbf{x}=\mathbf{b}$ 是超定方程，通常无解。最小二乘不硬解方程，而是最小化残差平方和 $f(\mathbf{x})=\|A\mathbf{x}-\mathbf{b}\|^2$；图上每个点是一个 $\mathbf{x}$，等高线越低越接近最优。
+
+          平方和让大残差受罚更重，也换来可导与闭式条件。$A$ 满列秩时最优解唯一，拟合值 $\hat{\mathbf{y}}=A\hat{\mathbf{x}}$ 就是 $\mathbf{b}$ 在列空间 $\operatorname{col}(A)$ 上的正交投影。
+        note: "先确认 b 不在列空间：残差非零，但极小值总存在。"
+      - focus: gradient
+        title: "梯度：残差要与列空间正交"
+        body: |-
+          展开 $f(\mathbf{x})=\mathbf{x}^\top A^\top A\mathbf{x}-2\mathbf{b}^\top A\mathbf{x}+\mathbf{b}^\top\mathbf{b}$，求导得 $\nabla f=2A^\top A\mathbf{x}-2A^\top\mathbf{b}=2A^\top\mathbf{r}$，其中 $\mathbf{r}=A\mathbf{x}-\mathbf{b}$。
+
+          令梯度为零，就是 $A^\top\mathbf{r}=\mathbf{0}$：残差与 $A$ 的每一列正交，也就是与整个列空间正交。展开即正规方程 $A^\top A\hat{\mathbf{x}}=A^\top\mathbf{b}$；因为 $f$ 是凸二次函数，驻点就是全局最小点。
+        note: "梯度为零 ⇔ Aᵀr=0 ⇔ 残差与每一列正交。"
+      - focus: step
+        title: "沿负梯度走一步"
+        body: |-
+          把梯度下降用到最小二乘：$\mathbf{x}_{k+1}=\mathbf{x}_k-\eta\nabla f(\mathbf{x}_k)=\mathbf{x}_k-2\eta A^\top(A\mathbf{x}_k-\mathbf{b})$。每步先算残差，再把残差投回 $A$ 的列方向，修正系数。
+
+          图上的 $x_0\to x_1$ 就是这一步：它只沿当前位置的负梯度走，所以方向最陡，却不一定直奔谷底 $x^*$；要精确落到 $\hat{\mathbf{x}}$，还要看步长与曲率。
+        note: "每步用当前残差 r=Ax−b 修正；一步不一定到 x*。"
+      - focus: step-size
+        title: "步长：太小走不动，太大来回震"
+        body: |-
+          学习率 $\eta$ 控制每步挪多远。$\eta$ 太小时，图上路径一点点挪，迭代很久；$\eta$ 太大时越过谷底，在两侧来回震荡甚至发散。
+
+          最小二乘的损失是二次函数，曲率由 Hessian $2A^\top A$ 决定；最大特征值越大，允许的步长越小。实践里按问题尺度选学习率或做预条件，而不是认定一个固定值。
+        note: "Loss 不降反升时，先检查 η 是否超过曲率允许的范围。"
+      - focus: curvature
+        title: "曲率：Hessian 是 2AᵀA"
+        body: |-
+          二阶导 $\nabla^2 f=2A^\top A$ 半正定，所以 $f$ 是凸二次函数；$A$ 满列秩时它正定可逆。图上的 $\lambda_{\max}$、$\lambda_{\min}$ 就是它的特征值，牛顿步用二阶信息修正方向。
+
+          对二次损失，牛顿步 $\mathbf{x}-(2A^\top A)^{-1}(2A^\top A\mathbf{x}-2A^\top\mathbf{b})$ 一步就化成 $\hat{\mathbf{x}}=(A^\top A)^{-1}A^\top\mathbf{b}$，正是正规方程的解。代价是必须构造并求解 $A^\top A$。
+        note: "牛顿步一步到位，但构造 AᵀA 既贵又会把条件数平方。"
+      - focus: stability
+        title: "条件数平方：为什么改用 QR"
+        body: |-
+          正规方程把条件数平方：$\kappa(A^\top A)=\kappa(A)^2$。若 $\kappa(A)\approx10^3$，$\kappa(A^\top A)\approx10^6$，数值误差被放大；面积与房间数相关性 0.95 时，$A^\top A$ 接近奇异，系数此消彼长。
+
+          所以别显式写 `inv(A.T @ A)`：`np.linalg.lstsq` 走 QR/SVD 更稳，必要时用岭回归 $(A^\top A+\lambda I)$ 把 κ 压下来。图上的 κ 条越满，山谷越细长，迭代越慢。
+        note: "满列秩才可逆；病态时先看 κ，再决定 lstsq 或岭回归。"
+    check:
+      prompt: '最小二乘解 $\hat{\mathbf{x}}$ 的残差 $\mathbf{r}=A\hat{\mathbf{x}}-\mathbf{b}$ 满足 $A^\top\mathbf{r}=\mathbf{0}$。下面哪种说法正确？'
+      options:
+        - "残差必须为零，否则最小二乘解不是最优"
+        - "Aᵀr=0 说明残差与解 x̂ 正交，所以解唯一"
+        - "残差与 A 的每一列正交；b 不在列空间时残差可以非零"
+        - "只要 A 满列秩，AᵀA 就可逆，而且 κ(AᵀA)=κ(A)"
+      answer: 2
+      explanation: 'A 错：只有 b 落在 col(A) 时残差才为零；一般残差非零，只是它在列空间方向上的分量为零。B 错：正交的是残差与 A 的列空间，不是与参数 x̂；唯一性来自 A 满列秩。C 对：Aᵀr=0 表示 r 与每一列正交；超定无解时 r≠0 仍是最优残差。D 错：前半句“满列秩 ⇒ AᵀA 可逆”对，但 κ(AᵀA)=κ(A)²，不是 κ(A)。'
+
+  - id: gemm
+    order: 14
+    scene: compute
+    concept: "10.3"
+    source: "10-数值线性代数/03-BLAS与GEMM.md"
+    cover: roofline.svg
+    title: "GEMM：GPU 为什么偏爱大矩阵乘"
+    subtitle: "分块、算术强度与 Roofline"
+    summary: "把 A、B 切成片上 tile，让每个字节被复用；同一张卡，prefill 算得动，decode 搬得动。"
+    minutes: 10
+    difficulty: 2
+    steps:
+      - focus: matrix
+        title: "一次 GEMM：三个矩阵"
+        body: |-
+          线性层、注意力的 $QK^\top$ 与 $PV$ 都能写成同一个原语：$C=\alpha AB+\beta C$，$A$ 是 $M\times K$、$B$ 是 $K\times N$、$C$ 是 $M\times N$。
+
+          一次乘加是 2 个 FLOP，总运算量 $2MNK$。BLAS 分三层：Level 1 向量、Level 2 矩阵-向量、Level 3 矩阵-矩阵；只有 Level 3 的矩阵-矩阵运算有足够高的复用潜力（GEMM 是代表）。
+        note: "先记形状 [M,K]@[K,N]→[M,N] 与 FLOPs=2MNK。"
+      - focus: tile
+        title: "分块：把大矩阵切成片上 tile"
+        body: |-
+          GPU 存储从寄存器、共享内存/L1、L2 到 HBM，容量越大越慢。分块把矩阵切成能放进共享内存的 $b\times b$ 输出 tile，让数据在片上被多次乘，而不是每算一个元素就回 HBM 取。
+
+          一个 $b\times b$ tile 读 $A$ 的 $b\times K$ 面板与 $B$ 的 $K\times b$ 面板，局部算术强度是 $b/4$；$b=128$ 时为 32，$b=256$ 时为 64。tile 不能无限大：受共享内存/寄存器、并行度与边界浪费限制。
+        note: "分块省的是重复访存；tile 大小受片上容量与 occupancy 限制。"
+      - focus: multiply
+        title: "乘法：MN 个输出，各做 K 次乘加"
+        body: |-
+          每个输出 $c_{ij}$ 沿 $K$ 维做 $K$ 次乘加：$c_{ij}=\sum_k a_{ik}b_{kj}$，$MN$ 个输出共 $2MNK$ FLOP。复用得靠循环顺序：`i,k,j` 让 $B$ 的一整行留在寄存器与缓存里反复用。
+
+          换成 `i,j,k` 后，$B$ 的访问步长变成 $N\times4$ 字节，每读一个元素就换 cache line，同一个 kernel 可能慢 2–5 倍。GEMM 的 FLOPs 是 $O(n^3)$，但每个字节能被 $O(n)$ 个输出复用，这才是它快的根源。
+        note: "写得出三重循环不等于跑得快；循环顺序决定缓存复用。"
+      - focus: accumulate
+        title: "累加：βC、split-K 与 fp32 累加"
+        body: |-
+          GEMM 不只有乘法：沿 $K$ 的乘积要累加，$\beta C$ 决定叠在旧结果（$\beta=1$）还是覆盖（$\beta=0$）。$K$ 大而 $M,N$ 小时，split-K 把 $K$ 切给多个 block，再原子累加局部和。
+
+          张量核用 bf16/fp16 输入、fp32 累加，吞吐远高于 fp32 CUDA 核心；但输入先被舍入。若该层条件数大，误差会被放大，所以混合精度训练保留 fp32 主权重。
+        note: "输入低精度、累加高精度；split-K 用并行换一次归约。"
+      - focus: bandwidth
+        title: "算术强度：每字节换几次运算"
+        body: |-
+          算术强度 $\text{AI}=\text{FLOPs}/\text{Bytes}$。只统计必经的显存读写：读 $A,B$、写 $C$，fp32 共 $4(MK+KN+MN)$ 字节；方阵时 $\text{AI}=n/6$，$n=4096$ 约 683 FLOP/byte。
+
+          不分块时每做一次乘加要读 8 字节、只换 2 FLOP，AI 只有 0.25。decode 时 $M=1$：读 33.55 MB 的 bf16 权重只换 $3.36\times10^7$ FLOP，AI≈1，按 2 TB/s 搬要 16.8 µs，而算只要 0.11 µs。
+        note: "先算 AI 与字节数：decode 的 M=1 卡在搬运，不在算力。"
+      - focus: roofline
+        title: "Roofline：斜线、平台与拐点"
+        body: |-
+          Roofline 给时间下界：$T=\max(\text{FLOPs}/\text{峰值算力},\ \text{Bytes}/\text{带宽})$。低 AI 段是带宽斜线，高 AI 段是算力平台；交点是拐点 = 算力 ÷ 带宽。
+
+          fp32 约 20 TFLOPS / 2 TB/s，拐点 10；bf16 约 300 TFLOPS / 2 TB/s，拐点 150。$n=4096$ 的 GEMM（AI≈683）在右侧，$M=1$ 的 GEMV（AI≈1）在左侧：prefill 计算受限，decode 带宽受限；它是上界，不是预测毫秒数。
+        note: "拐点随精度变 15 倍；别拿 fp32 的拐点替 bf16 估算余量。"
+    check:
+      prompt: '解码时一层线性层 $M=1$、$N=K=4096$，权重 bf16，GPU 峰值 300 TFLOPS、带宽 2 TB/s。下面哪个判断最准确？'
+      options:
+        - "权重约 33.55 MB，算术强度约 1 FLOP/byte，远在拐点 150 左侧，是带宽受限；应减少搬运字节或增大 M/batch"
+        - "它的 FLOPs 比 4096 方阵 GEMM 还多，所以慢；换峰值算力更高的 GPU 就能线性提速"
+        - "它已经越过 Roofline 拐点，只是张量核利用率不够，调大 tile 就能跑满"
+        - "只要把分块 tile 无限增大，算术强度就能升到拐点右侧"
+      answer: 0
+      explanation: 'A 对：M=1 时 FLOPs=2×4096²≈3.36×10⁷，权重字节约 3.36×10⁷ B，AI≈1，远小于 bf16 拐点 150；按 2 TB/s 读权重需 16.8 µs，算力只要 0.11 µs，瓶颈是带宽。B 错：GEMV 的 FLOPs 是 O(n²)，远少于方阵 GEMM 的 O(n³)；换更快的算力对带宽受限帮助有限。C 错：AI≈1 在拐点左侧，瓶颈不在张量核；调 tile 也不能把每 token 必读的权重变少。D 错：tile 受共享内存、寄存器、occupancy 与边界浪费限制，不能无限大；权重每 token 至少读一遍，AI 仍约 1。'
+
+  - id: quantization
+    order: 17
+    scene: quant
+    concept: "11.9"
+    source: "11-大模型专题/09-量化.md"
+    cover: quantization-levels.svg
+    title: "量化：用整数刻度近似浮点"
+    subtitle: "scale、零点与块级误差"
+    summary: "把浮点权重映到整数网格，用 scale 定步长、零点保住 0；位宽换显存与带宽，代价是 outlier 与小值上的误差。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: float
+        title: "量化：用整数网格代替浮点"
+        body: |-
+          浮点数靠指数位让大值小值各有精度；量化改用刻度均匀的尺子：权重只存整数，再乘缩放因子还原。位宽从 fp16 的 16 位降到 int8 的 8 位、int4 的 4 位。
+
+          decode 每 token 都要把权重读一遍，位宽同时决定显存装不装得下、带宽够不够。代价是舍入误差进入模型：量化是在显存、带宽与精度之间买一个稳定工作的点。
+        note: "量化省显存也省带宽；代价是刻度变粗，误差进模型。"
+      - focus: scale
+        title: "scale 与零点：刻度怎么定"
+        body: |-
+          仿射量化 $q=\operatorname{clamp}(\operatorname{round}(x/s)+z,q_{\min},q_{\max})$，反量化 $\hat x=s(q-z)$。$s$ 是步长，$z$ 是零点；给定校准范围 $[x_{\min},x_{\max}]$，$s=(x_{\max}-x_{\min})/(q_{\max}-q_{\min})$，$z=q_{\min}-\operatorname{round}(x_{\min}/s)$。
+
+          对称量化令 $z=0$、整数范围 $[-2^{b-1},2^{b-1}-1]$，于是 $s=\max|x|/(2^{b-1}-1)$（int8 分母 127）。权重常用对称量化；带零点的仿射量化把 0 对齐到某个刻度。
+        note: "s 由校准范围宽度定；z 让 x=0 有刻度，前提是 0 在范围内。"
+      - focus: quantize
+        title: "量化：四舍五入到最近刻度"
+        body: |-
+          量化先把 $x$ 除以 $s$ 再四舍五入：$q=\operatorname{round}(x/s)$（带零点时加 $z$），最后 clamp 到整数范围。比如 $x=0.37$、$s=0.1$，$0.37/0.1=3.7$ 舍入成 $q=4$，图上的点落在最近刻度。
+
+          对称 int8 若量程取 $[-1.2,1.0]$，$s=1.2/127\approx0.00945$：$x=0.37$ 得 $q=39$，而 $x=0.001$ 变成 $q=0$。超出量程的值被 clamp 到端点，那不是舍入误差，而是非线性的大误差。
+        note: "先算 x/s 再 round；越界值被截断，不能当普通舍入。"
+      - focus: dequantize
+        title: "反量化：乘回步长，别丢零点"
+        body: |-
+          反量化用 $\hat x=s(q-z)$ 把整数刻度换回原单位。上例 $q=4$、$s=0.1$ 得 $\hat x=0.4$，误差 $0.03$；int8 例中 $39\times0.00945=0.3686$，误差约 $0.0014$。
+
+          带零点时，0 可能不在校准范围里：4-bit 无符号 $[0,15]$ 配校准范围 $[0.1,1.0]$，得 $s=0.06$、$z=-2$，真实的 $x=0$ 只能取 $q=0$，反量化成 $0.12$。把 0 纳入范围取 $[0,1]$ 后 $s=1/15$、$z=0$，0 才精确还原。
+        note: "对称量化 z=0 不会丢 0；非对称量化先检查 0 在不在校准范围。"
+      - focus: error
+        title: "误差上界 s/2，小值相对误差更大"
+        body: |-
+          对未截断的值，绝对误差 $|\hat x-x|\le s/2$；相对误差约 $s/(2|x|)$，所以小值受伤更重。int8 对称、$\max|x|=1$ 时 $s=1/127$，误差上界约 $0.0039$。
+
+          粒度决定 $s$ 被谁撑大：同一 $2\times4$ 矩阵，第 1 行最大 $1.0$、第 2 行最大 $0.010$。per-tensor 用 $s=1/7\approx0.1429$，第 2 行整行被舍入成 0；per-channel 给第 2 行 $s_2=0.010/7$，最大误差从 $0.010$ 降到约 $5.7\times10^{-4}$。
+        note: "绝对误差上界是 s/2，但小值的相对误差才决定它会不会被抹平。"
+      - focus: block
+        title: "块量化与 bpw：粒度、元数据、误差三分"
+        body: |-
+          粒度越细越贴合局部，但元数据越多：per-tensor、per-channel、per-group（如 128 权重一个 $s$）。$4096\times4096$ 矩阵每行一个 fp16 的 $s$ 只摊约 0.004 bit/权重，小矩阵开销大。
+
+          $\text{bpw}=\text{块字节数}\times8/\text{每块权重数}$：Q4_0、Q4_K 均 4.5 bpw（18 字节/32 权重；144 字节/256 权重）。误差分舍入、饱和截断、尺度失配；K-quants 两级尺度治失配。
+        note: "标称 4-bit 不等于 4 bpw；粒度、scale 位模式与 outlier 都要计入误差账。"
+    check:
+      prompt: '某层权重做 4-bit 对称 per-tensor 量化后，数值只在 $0.01$ 量级的那一行输出几乎全变成 0；改成 per-group 后恢复。最合理的解释是？'
+      options:
+        - "4-bit 的整数范围比 int8 窄，那一行的数本来就无法表示"
+        - "per-tensor 需要零点，而 per-group 不需要，所以对称量化失效"
+        - "量化误差只来自四舍五入；分组不会改变任何误差上界"
+        - "per-tensor 的 s 被大值行撑大，小值行连一个刻度都不到；per-group 用局部 s 把步长缩小"
+      answer: 3
+      explanation: 'D 对：第 1 行最大 1.0 把 per-tensor 的 s 撑到约 1/7≈0.143，第 2 行最大 0.010 只有约 0.07 个刻度、四舍五入为 0；per-group 给那一行局部 s≈0.010/7，最大误差下降约 17 倍。A 错：4-bit 整数范围是 [-8,7]，但小值只要有合适的 s 仍能表示，根因是步长被大值撑大。B 错：对称量化不需要零点；per-group 也可以对称，分组并不取消缩放因子。C 错：更小的 s 会缩小 s/2 的误差上界；此外还有饱和截断与尺度失配，误差不只来自四舍五入。'

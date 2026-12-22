@@ -523,3 +523,25 @@
 .scene--precision.is-training .prec-spacing { opacity: .25; }
 .scene--precision.is-spacing .prec-tick { stroke: var(--signal); }
 .scene--precision.is-spacing .prec-tick-label { fill: var(--signal-strong, var(--signal)); }
+
+/* 长公式/长公式串：保持在讲解栏与选项内滚动，不撑破页面 */
+.atlas-narrative,
+.atlas-narrative p,
+.atlas-note p,
+.atlas-check-prompt,
+.atlas-feedback p,
+.atlas-option {
+  overflow-wrap: anywhere;
+}
+.atlas-narrative > p,
+.atlas-note p,
+.atlas-check-prompt,
+.atlas-option {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.atlas-narrative .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}

@@ -1,0 +1,329 @@
+/* DeterminantScene —— 行列式：A = [[3,1],[1,2]]，det = 5；B 镜像翻转，det = -5；C 退化，det = 0。
+   所有规则限定在 .scene--determinant 下，颜色只取主题变量。 */
+
+.scene--determinant .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 网格 ---------- */
+.scene--determinant .det-grid-line { stroke: var(--line); stroke-width: 1; }
+.scene--determinant .det-mapped-line {
+  stroke: color-mix(in srgb, var(--signal) 34%, var(--line-strong));
+  stroke-width: 1.1;
+}
+.scene--determinant .det-mapped-axis {
+  stroke: color-mix(in srgb, var(--signal) 70%, var(--line-strong));
+  stroke-width: 1.5;
+}
+
+/* ---------- 文字 ---------- */
+.scene--determinant .det-headline-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  fill: var(--ink-soft);
+}
+.scene--determinant .det-vec-label {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--determinant .det-vec-label--signal { fill: var(--signal-strong, var(--signal)); }
+.scene--determinant .det-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 单位方格 ---------- */
+.scene--determinant .det-square-shape {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
+.scene--determinant .det-square-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--determinant .det-square-cap {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* ---------- 平行四边形与两列 ---------- */
+.scene--determinant .det-para-pos {
+  fill: color-mix(in srgb, var(--signal) 12%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+}
+.scene--determinant .det-para-neg {
+  fill: color-mix(in srgb, var(--signal) 16%, transparent);
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 1.8;
+  stroke-dasharray: 7 4;
+}
+.scene--determinant .det-col-line {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.scene--determinant .det-col-line--dash { stroke-dasharray: 7 5; }
+.scene--determinant .det-col-line--neg { stroke: var(--signal-strong, var(--signal)); }
+.scene--determinant .det-point {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 2;
+}
+
+/* ---------- 面积条 ---------- */
+.scene--determinant .det-strip-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--determinant .det-strip-cell {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--determinant .det-strip-text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+  transition: opacity .3s ease;
+}
+.scene--determinant .det-strip-text--neg { opacity: 0; }
+
+/* ---------- 定向图标 ---------- */
+.scene--determinant .det-orient-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--determinant .det-orient-arc {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.scene--determinant .det-orient-arc--pos { stroke: var(--accent); }
+.scene--determinant .det-orient-arc--neg { stroke: var(--signal); }
+.scene--determinant .det-orient-tag {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--determinant .det-orient-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene--determinant .det-orient-text--pos { fill: var(--accent-ink, var(--accent)); }
+.scene--determinant .det-orient-text--neg { fill: var(--signal-strong, var(--signal)); }
+
+/* ---------- 退化 ---------- */
+.scene--determinant .det-sing-line {
+  stroke: var(--signal);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+  opacity: .32;
+  animation: det-flow 1.8s linear infinite;
+}
+.scene--determinant .det-sing-tag {
+  fill: var(--bg-elev);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.scene--determinant .det-sing-tag-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 右侧面板 ---------- */
+.scene--determinant .det-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--determinant .det-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--determinant .det-panel-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--determinant .det-panel-mid {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--determinant .det-panel-big {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--determinant .det-panel-big--signal { fill: var(--signal-strong, var(--signal)); }
+.scene--determinant .det-panel-formula {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: -.01em;
+  fill: var(--ink-soft);
+}
+.scene--determinant .det-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--determinant .det-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--determinant .det-panel-rule { stroke: var(--line); stroke-width: 1; }
+
+.scene--determinant .scene-callout-text { font-family: var(--font-sans); }
+
+/* ---------- 步骤可见性 ---------- */
+.scene--determinant .det-headline,
+.scene--determinant .det-panel,
+.scene--determinant .det-orig-grid,
+.scene--determinant .det-mapped-grid,
+.scene--determinant .det-square,
+.scene--determinant .det-square-cap,
+.scene--determinant .det-square-text--cell,
+.scene--determinant .det-square-ref,
+.scene--determinant .det-para-pos,
+.scene--determinant .det-cols-pos,
+.scene--determinant .det-para-neg,
+.scene--determinant .det-cols-neg,
+.scene--determinant .det-orient-pos,
+.scene--determinant .det-orient-neg,
+.scene--determinant .det-strip,
+.scene--determinant .det-sing {
+  transition: opacity .34s ease, fill .34s ease, stroke .34s ease;
+}
+
+.scene--determinant .det-headline,
+.scene--determinant .det-panel,
+.scene--determinant .det-mapped-grid,
+.scene--determinant .det-square-cap,
+.scene--determinant .det-square-text--cell,
+.scene--determinant .det-square-ref,
+.scene--determinant .det-para-pos,
+.scene--determinant .det-cols-pos,
+.scene--determinant .det-para-neg,
+.scene--determinant .det-cols-neg,
+.scene--determinant .det-orient-pos,
+.scene--determinant .det-orient-neg,
+.scene--determinant .det-strip,
+.scene--determinant .det-sing {
+  opacity: 0;
+}
+.scene--determinant .det-orig-grid { opacity: 1; }
+.scene--determinant .det-square { opacity: 1; }
+
+/* square */
+.scene--determinant.is-square .det-headline--square,
+.scene--determinant.is-square .det-panel--square { opacity: 1; }
+.scene--determinant.is-square .det-orig-grid { opacity: 1; }
+.scene--determinant.is-square .det-square { opacity: 1; }
+.scene--determinant.is-square .det-square-text--cell { opacity: 1; }
+.scene--determinant.is-square .det-square-cap { opacity: 1; }
+
+/* transform */
+.scene--determinant.is-transform .det-headline--transform,
+.scene--determinant.is-transform .det-panel--transform { opacity: 1; }
+.scene--determinant.is-transform .det-orig-grid { opacity: .26; }
+.scene--determinant.is-transform .det-mapped-grid { opacity: 1; }
+.scene--determinant.is-transform .det-square { opacity: .8; }
+.scene--determinant.is-transform .det-square-ref { opacity: 1; }
+.scene--determinant.is-transform .det-para-pos { opacity: .95; }
+.scene--determinant.is-transform .det-cols-pos { opacity: .65; }
+.scene--determinant.is-transform .det-orient-pos { opacity: .55; }
+
+/* columns */
+.scene--determinant.is-columns .det-headline--columns,
+.scene--determinant.is-columns .det-panel--columns { opacity: 1; }
+.scene--determinant.is-columns .det-orig-grid { opacity: 1; }
+.scene--determinant.is-columns .det-square { opacity: .16; }
+.scene--determinant.is-columns .det-para-pos {
+  opacity: 1;
+  fill: color-mix(in srgb, var(--signal) 7%, transparent);
+}
+.scene--determinant.is-columns .det-cols-pos { opacity: 1; }
+
+/* area */
+.scene--determinant.is-area .det-headline--area,
+.scene--determinant.is-area .det-panel--area { opacity: 1; }
+.scene--determinant.is-area .det-orig-grid { opacity: 1; }
+.scene--determinant.is-area .det-square { opacity: .14; }
+.scene--determinant.is-area .det-para-pos {
+  opacity: 1;
+  fill: color-mix(in srgb, var(--signal) 22%, transparent);
+  stroke-width: 2.2;
+}
+.scene--determinant.is-area .det-cols-pos { opacity: .6; }
+.scene--determinant.is-area .det-orient-pos { opacity: 1; }
+.scene--determinant.is-area .det-strip { opacity: 1; }
+.scene--determinant.is-area .det-strip-text--pos { opacity: 1; }
+
+/* sign */
+.scene--determinant.is-sign .det-headline--sign,
+.scene--determinant.is-sign .det-panel--sign { opacity: 1; }
+.scene--determinant.is-sign .det-orig-grid { opacity: 1; }
+.scene--determinant.is-sign .det-square { opacity: .12; }
+.scene--determinant.is-sign .det-para-pos { opacity: .18; }
+.scene--determinant.is-sign .det-cols-pos { opacity: .12; }
+.scene--determinant.is-sign .det-para-neg { opacity: 1; }
+.scene--determinant.is-sign .det-cols-neg { opacity: 1; }
+.scene--determinant.is-sign .det-orient-neg { opacity: 1; }
+.scene--determinant.is-sign .det-strip { opacity: 1; }
+.scene--determinant.is-sign .det-strip-text--pos { opacity: 0; }
+.scene--determinant.is-sign .det-strip-text--neg { opacity: 1; }
+.scene--determinant.is-sign .det-strip-cell {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: var(--signal);
+}
+
+/* singular */
+.scene--determinant.is-singular .det-headline--singular,
+.scene--determinant.is-singular .det-panel--singular { opacity: 1; }
+.scene--determinant.is-singular .det-orig-grid { opacity: 1; }
+.scene--determinant.is-singular .det-square { opacity: .15; }
+.scene--determinant.is-singular .det-sing { opacity: 1; }
+
+@keyframes det-flow {
+  to { stroke-dashoffset: -20; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--determinant *,
+  .scene--determinant *::before,
+  .scene--determinant *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

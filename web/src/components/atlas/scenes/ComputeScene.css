@@ -1,0 +1,514 @@
+/* ComputeScene · GEMM / Roofline
+   所有规则都锁在 .scene--compute 下；颜色只用语义 token，随明暗主题自动切换。 */
+
+.scene--compute {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg));
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+  isolation: isolate;
+}
+
+.scene--compute .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--compute text {
+  font-family: var(--font-sans);
+}
+
+.scene--compute .cp-title {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.scene--compute .cp-kicker {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.scene--compute .cp-sub {
+  fill: var(--ink-faint);
+  font-size: 11.5px;
+}
+
+/* 矩阵 */
+.scene--compute .cp-matrix-grp,
+.scene--compute .cp-dims,
+.scene--compute .cp-readout {
+  transition: opacity 0.32s ease;
+}
+
+.scene--compute .cp-mat-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-op {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 22px;
+}
+
+.scene--compute .cp-cell {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+
+.scene--compute .cp-cell--a,
+.scene--compute .cp-cell--b {
+  fill: color-mix(in srgb, var(--bg-elev) 82%, var(--bg-soft));
+  stroke: var(--line-strong);
+}
+
+.scene--compute .cp-cell--c {
+  fill: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elev));
+  stroke: var(--line-strong);
+}
+
+.scene--compute .cp-dim {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  transition: fill 0.32s ease, opacity 0.32s ease;
+}
+
+/* 高亮层：默认隐藏，按 focus 出现 */
+.scene--compute .cp-tile-hl,
+.scene--compute .cp-mul-hl,
+.scene--compute .cp-acc-badge,
+.scene--compute .cp-sheet,
+.scene--compute .cp-roofline,
+.scene--compute .cp-ro {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.scene--compute .cp-tile-a,
+.scene--compute .cp-tile-b {
+  fill: color-mix(in srgb, var(--signal) 24%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
+
+.scene--compute .cp-tile-c {
+  fill: color-mix(in srgb, var(--accent) 26%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+}
+
+.scene--compute .cp-row-hl,
+.scene--compute .cp-col-hl {
+  fill: color-mix(in srgb, var(--signal) 20%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  transition: fill 0.32s ease, stroke 0.32s ease;
+}
+
+.scene--compute .cp-cell-hl {
+  fill: color-mix(in srgb, var(--accent) 30%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+
+.scene--compute .cp-hl-tag {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  transition: fill 0.32s ease;
+}
+
+.scene--compute .cp-hl-tag--mid {
+  fill: var(--accent-ink, var(--accent));
+  font-size: 11px;
+}
+
+.scene--compute .cp-acc-dot {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 2;
+}
+
+.scene--compute .cp-acc-sigma {
+  fill: var(--bg-elev);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 右侧读数卡 */
+.scene--compute .cp-readout-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--compute .cp-ro-big {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-ro-label {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+
+.scene--compute .cp-ro-small {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* 面板 */
+.scene--compute .cp-sheet-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--compute .cp-sheet-title {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-sheet-sub {
+  fill: var(--ink-faint);
+  font-size: 11px;
+}
+
+.scene--compute .cp-note {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+
+.scene--compute .cp-mono-sm {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.scene--compute .cp-mono-hot {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-box {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+
+.scene--compute .cp-box--a,
+.scene--compute .cp-box--b {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+
+.scene--compute .cp-box--c {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.scene--compute .cp-box-main {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-box-sub {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.scene--compute .cp-op-sm {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.scene--compute .cp-op-inline {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.scene--compute .cp-link,
+.scene--compute .cp-link-a {
+  fill: none;
+  stroke-width: 2;
+}
+
+.scene--compute .cp-link {
+  stroke: var(--signal);
+}
+
+.scene--compute .cp-link-a {
+  stroke: var(--accent);
+}
+
+.scene--compute .cp-bar-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--compute .cp-bar-fill {
+  fill: var(--accent);
+}
+
+.scene--compute .cp-bar-fill--hot {
+  fill: var(--signal);
+}
+
+.scene--compute .cp-bar-val {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-bar-val--hot {
+  fill: var(--signal-strong, var(--signal));
+}
+
+.scene--compute .cp-threshold {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+
+.scene--compute .cp-threshold-label {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* Roofline */
+.scene--compute .cp-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+
+.scene--compute .cp-axis-tick {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.scene--compute .cp-axis-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.scene--compute .cp-roof-band {
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.scene--compute .cp-roof-plateau {
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.scene--compute .cp-roof-plateau--bf16 {
+  stroke: var(--accent);
+}
+
+.scene--compute .cp-roof-plateau--fp32 {
+  stroke: var(--signal);
+}
+
+.scene--compute .cp-roof-drop {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+}
+
+.scene--compute .cp-ridge {
+  fill: var(--bg-elev);
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.scene--compute .cp-roof-label {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--compute .cp-roof-label--bf16 {
+  fill: var(--accent-ink, var(--accent));
+}
+
+.scene--compute .cp-roof-label--fp32 {
+  fill: var(--signal-strong, var(--signal));
+}
+
+.scene--compute .cp-roof-note {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.scene--compute .cp-roof-dot {
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+
+.scene--compute .cp-roof-dot--signal {
+  fill: var(--signal);
+}
+
+.scene--compute .cp-roof-dot--bf16 {
+  fill: var(--accent);
+}
+
+.scene--compute .cp-roof-dot--fp32 {
+  fill: var(--signal);
+}
+
+/* —— 6 个 focus 状态：每步至少换面板、高亮、读数/标签 —— */
+
+/* 1. matrix：形状与维度 */
+.scene--compute.is-matrix .cp-cell--c {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.scene--compute.is-matrix .cp-dim {
+  fill: var(--signal-strong, var(--signal));
+}
+
+.scene--compute.is-matrix .cp-sheet--matrix,
+.scene--compute.is-matrix .cp-ro-matrix {
+  opacity: 1;
+}
+
+/* 2. tile：A/B 面板与 C tile */
+.scene--compute.is-tile .cp-tile-hl {
+  opacity: 1;
+}
+
+.scene--compute.is-tile .cp-cell--c {
+  fill: color-mix(in srgb, var(--accent-soft) 68%, var(--bg-elev));
+  stroke: var(--line-strong);
+}
+
+.scene--compute.is-tile .cp-dims {
+  opacity: 0.55;
+}
+
+.scene--compute.is-tile .cp-sheet--tile,
+.scene--compute.is-tile .cp-ro-tile {
+  opacity: 1;
+}
+
+/* 3. multiply：一行 A × 一列 B → 一个 C[i,j] */
+.scene--compute.is-multiply .cp-mul-hl {
+  opacity: 1;
+}
+
+.scene--compute.is-multiply .cp-dims {
+  opacity: 0.55;
+}
+
+.scene--compute.is-multiply .cp-sheet--multiply,
+.scene--compute.is-multiply .cp-ro-multiply {
+  opacity: 1;
+}
+
+/* 4. accumulate：目标 C[i,j] 变信号色，Σ 徽标出现 */
+.scene--compute.is-accumulate .cp-mul-hl,
+.scene--compute.is-accumulate .cp-acc-badge {
+  opacity: 1;
+}
+
+.scene--compute.is-accumulate .cp-row-hl,
+.scene--compute.is-accumulate .cp-col-hl {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+}
+
+.scene--compute.is-accumulate .cp-cell-hl {
+  fill: color-mix(in srgb, var(--signal) 46%, transparent);
+  stroke: var(--signal);
+  stroke-width: 2.6;
+}
+
+.scene--compute.is-accumulate .cp-hl-tag {
+  fill: var(--accent-ink, var(--accent));
+}
+
+.scene--compute.is-accumulate .cp-dims {
+  opacity: 0.55;
+}
+
+.scene--compute.is-accumulate .cp-sheet--accumulate,
+.scene--compute.is-accumulate .cp-ro-accumulate {
+  opacity: 1;
+}
+
+/* 5. bandwidth：矩阵退后，存储层次与 AI 条出现 */
+.scene--compute.is-bandwidth .cp-matrix-grp {
+  opacity: 0.28;
+}
+
+.scene--compute.is-bandwidth .cp-dims {
+  opacity: 0.3;
+}
+
+.scene--compute.is-bandwidth .cp-sheet--bandwidth,
+.scene--compute.is-bandwidth .cp-ro-bandwidth {
+  opacity: 1;
+}
+
+/* 6. roofline：矩阵隐去，整幅 Roofline 替换舞台 */
+.scene--compute.is-roofline .cp-matrix-grp,
+.scene--compute.is-roofline .cp-dims,
+.scene--compute.is-roofline .cp-readout {
+  opacity: 0;
+}
+
+.scene--compute.is-roofline .cp-roofline {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--compute *,
+  .scene--compute *::before,
+  .scene--compute *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

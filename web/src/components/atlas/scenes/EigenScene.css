@@ -1,0 +1,294 @@
+/* EigenScene —— 特征值/特征向量：A = [[2,1],[1,2]]，λ₁=3 对应 v=(1,1)，λ₂=1 对应 w=(1,−1)。
+   所有规则限定在 .scene--eigen 下，颜色只取主题变量。 */
+
+.scene--eigen .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 网格 ---------- */
+.scene--eigen .eig-grid-line { stroke: var(--line); stroke-width: 1; }
+.scene--eigen .eig-mapped-line {
+  stroke: color-mix(in srgb, var(--signal) 34%, var(--line-strong));
+  stroke-width: 1.1;
+}
+.scene--eigen .eig-mapped-axis {
+  stroke: color-mix(in srgb, var(--signal) 70%, var(--line-strong));
+  stroke-width: 1.5;
+}
+
+/* ---------- 文字 ---------- */
+.scene--eigen .eig-headline-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  fill: var(--ink-soft);
+}
+.scene--eigen .eig-vec-label {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--eigen .eig-vec-label--accent { fill: var(--accent-ink, var(--accent)); }
+.scene--eigen .eig-vec-label--signal { fill: var(--signal-strong, var(--signal)); }
+.scene--eigen .eig-vec-label--ink { fill: var(--ink); }
+.scene--eigen .eig-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-soft);
+}
+
+/* ---------- 特征方向线 ---------- */
+.scene--eigen .eig-line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-dasharray: 7 6;
+}
+.scene--eigen .eig-line--1 { stroke: var(--accent); }
+.scene--eigen .eig-line--2 { stroke: var(--ink-soft); }
+.scene--eigen .eig-line-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.scene--eigen .eig-line-label--1 { fill: var(--accent-ink, var(--accent)); }
+.scene--eigen .eig-line-label--2 { fill: var(--ink-faint); }
+
+/* ---------- 箭头与点 ---------- */
+.scene--eigen .eig-arrow {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.scene--eigen .eig-arrow--x0 { stroke: var(--accent); }
+.scene--eigen .eig-arrow--ax0 { stroke: var(--signal); stroke-width: 3; }
+.scene--eigen .eig-arrow--v { stroke: var(--accent); }
+.scene--eigen .eig-arrow--w { stroke: var(--ink); stroke-width: 2.6; }
+.scene--eigen .eig-arrow--av { stroke: var(--signal); stroke-width: 3.4; }
+.scene--eigen .eig-point { stroke: var(--bg-elev); stroke-width: 2; }
+.scene--eigen .eig-point--x0,
+.scene--eigen .eig-point--v { fill: var(--accent); }
+.scene--eigen .eig-point--ax0,
+.scene--eigen .eig-point--av { fill: var(--signal); }
+.scene--eigen .eig-point--w { fill: var(--ink); }
+
+/* ---------- 偏转弧与标注 ---------- */
+.scene--eigen .eig-turn-arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.scene--eigen .eig-turn-text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--eigen .eig-tag-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.scene--eigen .eig-tag-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--eigen .eig-lambda-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--eigen .eig-lambda-text--ink { fill: var(--ink-soft); }
+
+/* ---------- 特征基方格与像 ---------- */
+.scene--eigen .eig-box { stroke-width: 1.8; }
+.scene--eigen .eig-box--basis {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+}
+.scene--eigen .eig-box--image {
+  fill: color-mix(in srgb, var(--signal) 14%, transparent);
+  stroke: var(--signal);
+}
+.scene--eigen .eig-box-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--eigen .eig-box-text--image { fill: var(--signal-strong, var(--signal)); }
+
+/* ---------- 右侧面板 ---------- */
+.scene--eigen .eig-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--eigen .eig-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--eigen .eig-panel-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--eigen .eig-panel-mid {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--eigen .eig-panel-big {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--eigen .eig-panel-big--accent { fill: var(--accent-ink, var(--accent)); }
+.scene--eigen .eig-panel-formula {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: -.01em;
+  fill: var(--ink-soft);
+}
+.scene--eigen .eig-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--eigen .eig-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--eigen .eig-panel-rule { stroke: var(--line); stroke-width: 1; }
+.scene--eigen .eig-matrix-bracket {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.scene--eigen .eig-matrix-num {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.scene--eigen .scene-callout-text { font-family: var(--font-sans); }
+
+/* ---------- 步骤可见性 ---------- */
+.scene--eigen .eig-headline,
+.scene--eigen .eig-panel,
+.scene--eigen .eig-orig-grid,
+.scene--eigen .eig-mapped-grid,
+.scene--eigen .eig-eigline1,
+.scene--eigen .eig-eigline2,
+.scene--eigen .eig-diag,
+.scene--eigen .eig-x0,
+.scene--eigen .eig-ax0,
+.scene--eigen .eig-turn,
+.scene--eigen .eig-v,
+.scene--eigen .eig-w,
+.scene--eigen .eig-av,
+.scene--eigen .eig-same-dir,
+.scene--eigen .eig-lambda1,
+.scene--eigen .eig-aw {
+  transition: opacity .34s ease;
+}
+
+.scene--eigen .eig-headline,
+.scene--eigen .eig-panel,
+.scene--eigen .eig-mapped-grid,
+.scene--eigen .eig-eigline1,
+.scene--eigen .eig-eigline2,
+.scene--eigen .eig-diag,
+.scene--eigen .eig-x0,
+.scene--eigen .eig-ax0,
+.scene--eigen .eig-turn,
+.scene--eigen .eig-v,
+.scene--eigen .eig-w,
+.scene--eigen .eig-av,
+.scene--eigen .eig-same-dir,
+.scene--eigen .eig-lambda1,
+.scene--eigen .eig-aw {
+  opacity: 0;
+}
+.scene--eigen .eig-orig-grid { opacity: 1; }
+
+/* grid：原网格 + 很淡的 A 后网格预览 */
+.scene--eigen.is-grid .eig-headline--grid,
+.scene--eigen.is-grid .eig-panel--grid { opacity: 1; }
+.scene--eigen.is-grid .eig-orig-grid { opacity: 1; }
+.scene--eigen.is-grid .eig-mapped-grid { opacity: .14; }
+
+/* vector：挑出 x₀ */
+.scene--eigen.is-vector .eig-headline--vector,
+.scene--eigen.is-vector .eig-panel--vector { opacity: 1; }
+.scene--eigen.is-vector .eig-orig-grid { opacity: 1; }
+.scene--eigen.is-vector .eig-x0 { opacity: 1; }
+
+/* transform：网格剪切 + x₀ 被转歪 */
+.scene--eigen.is-transform .eig-headline--transform,
+.scene--eigen.is-transform .eig-panel--transform { opacity: 1; }
+.scene--eigen.is-transform .eig-orig-grid { opacity: .26; }
+.scene--eigen.is-transform .eig-mapped-grid { opacity: 1; }
+.scene--eigen.is-transform .eig-x0 { opacity: 1; }
+.scene--eigen.is-transform .eig-ax0 { opacity: 1; }
+.scene--eigen.is-transform .eig-turn { opacity: 1; }
+
+/* direction：v 与 Av 共线 */
+.scene--eigen.is-direction .eig-headline--direction,
+.scene--eigen.is-direction .eig-panel--direction { opacity: 1; }
+.scene--eigen.is-direction .eig-orig-grid { opacity: .55; }
+.scene--eigen.is-direction .eig-eigline1 { opacity: 1; }
+.scene--eigen.is-direction .eig-v { opacity: 1; }
+.scene--eigen.is-direction .eig-av { opacity: 1; }
+.scene--eigen.is-direction .eig-same-dir { opacity: 1; }
+
+/* scale：两个特征方向，λ₁=3、λ₂=1 */
+.scene--eigen.is-scale .eig-headline--scale,
+.scene--eigen.is-scale .eig-panel--scale { opacity: 1; }
+.scene--eigen.is-scale .eig-orig-grid { opacity: .5; }
+.scene--eigen.is-scale .eig-eigline1 { opacity: 1; }
+.scene--eigen.is-scale .eig-eigline2 { opacity: 1; }
+.scene--eigen.is-scale .eig-v { opacity: 1; }
+.scene--eigen.is-scale .eig-w { opacity: 1; }
+.scene--eigen.is-scale .eig-av { opacity: 1; }
+.scene--eigen.is-scale .eig-lambda1 { opacity: 1; }
+.scene--eigen.is-scale .eig-aw { opacity: 1; }
+
+/* diagonal：特征基下方格 → 3×1 平行四边形 */
+.scene--eigen.is-diagonal .eig-headline--diagonal,
+.scene--eigen.is-diagonal .eig-panel--diagonal { opacity: 1; }
+.scene--eigen.is-diagonal .eig-orig-grid { opacity: .32; }
+.scene--eigen.is-diagonal .eig-eigline1 { opacity: 1; }
+.scene--eigen.is-diagonal .eig-eigline2 { opacity: 1; }
+.scene--eigen.is-diagonal .eig-v { opacity: .7; }
+.scene--eigen.is-diagonal .eig-w { opacity: 1; }
+.scene--eigen.is-diagonal .eig-av { opacity: 1; }
+.scene--eigen.is-diagonal .eig-diag { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--eigen *,
+  .scene--eigen *::before,
+  .scene--eigen *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

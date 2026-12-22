@@ -1,10 +1,122 @@
 {
-  "vectors": ["pair", "shadow", "sign", "scale", "cosine", "attention"],
-  "transform": ["circle", "rotate", "stretch", "ellipse", "rank1", "lora"],
-  "attention": ["tokens", "qkv", "scores", "weighted", "heads", "cache"],
-  "optimization": ["landscape", "gradient", "step", "step-size", "curvature", "stability"],
-  "distribution": ["points", "center", "covariance", "axes", "transform", "result"],
-  "memory": ["tokens", "prefill", "cache", "decode", "budget", "tradeoff"],
-  "decision": ["table", "metric", "noise", "version", "harness", "decision"],
-  "precision": ["format", "spacing", "round", "error", "cancel", "training"]
+  "vectors": [
+    "pair",
+    "shadow",
+    "sign",
+    "scale",
+    "cosine",
+    "attention"
+  ],
+  "transform": [
+    "circle",
+    "rotate",
+    "stretch",
+    "ellipse",
+    "rank1",
+    "lora"
+  ],
+  "attention": [
+    "tokens",
+    "qkv",
+    "scores",
+    "weighted",
+    "heads",
+    "cache"
+  ],
+  "optimization": [
+    "landscape",
+    "gradient",
+    "step",
+    "step-size",
+    "curvature",
+    "stability"
+  ],
+  "distribution": [
+    "points",
+    "center",
+    "covariance",
+    "axes",
+    "transform",
+    "result"
+  ],
+  "memory": [
+    "tokens",
+    "prefill",
+    "cache",
+    "decode",
+    "budget",
+    "tradeoff"
+  ],
+  "decision": [
+    "table",
+    "metric",
+    "noise",
+    "version",
+    "harness",
+    "decision"
+  ],
+  "precision": [
+    "format",
+    "spacing",
+    "round",
+    "error",
+    "cancel",
+    "training"
+  ],
+  "tensor": [
+    "scalar",
+    "vector",
+    "matrix",
+    "tensor",
+    "batch",
+    "einsum"
+  ],
+  "space": [
+    "span",
+    "independence",
+    "basis",
+    "coordinates",
+    "rank",
+    "subspace"
+  ],
+  "linear-map": [
+    "input",
+    "basis",
+    "columns",
+    "combine",
+    "transform",
+    "inverse"
+  ],
+  "determinant": [
+    "square",
+    "transform",
+    "columns",
+    "area",
+    "sign",
+    "singular"
+  ],
+  "eigen": [
+    "grid",
+    "vector",
+    "transform",
+    "direction",
+    "scale",
+    "diagonal"
+  ],
+  "compute": [
+    "matrix",
+    "tile",
+    "multiply",
+    "accumulate",
+    "bandwidth",
+    "roofline"
+  ],
+  "quant": [
+    "float",
+    "scale",
+    "quantize",
+    "dequantize",
+    "error",
+    "block"
+  ]
 }

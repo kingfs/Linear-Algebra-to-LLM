@@ -126,7 +126,7 @@ try {
   const conceptCount = await page.locator(".km-concept").count();
   if (conceptCount !== 103) throw new Error(`knowledge map expected 103 concepts, got ${conceptCount}`);
   const lessonCount = await page.locator(".lesson-card").count();
-  if (lessonCount !== 13) throw new Error(`atlas expected 13 lessons, got ${lessonCount}`);
+  if (lessonCount !== 22) throw new Error(`atlas expected 22 lessons, got ${lessonCount}`);
   await page.goto(`${BASE}/atlas/dot-product/`, { waitUntil: "networkidle" });
   await page.waitForSelector(".scene", { timeout: 10000 });
   if ((await page.locator(".scene").getAttribute("data-focus")) !== "pair") throw new Error("atlas lesson did not start at pair");
@@ -150,6 +150,20 @@ try {
   await page.waitForTimeout(150);
   if ((await page.locator(".scene").getAttribute("data-focus")) !== "transform") throw new Error("whitening scene did not follow focus");
   ok("new distribution scene mode and lesson focus work");
+
+  await page.goto(`${BASE}/atlas/eigenvalue/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  if (!(await page.locator(".scene").getAttribute("class"))?.includes("scene--eigen")) throw new Error("eigen scene missing");
+  await page.locator(".atlas-dot").last().click();
+  await page.waitForTimeout(120);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "diagonal") throw new Error("eigen scene did not reach diagonal");
+  await page.goto(`${BASE}/atlas/tensor-shapes/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  if (!(await page.locator(".scene").getAttribute("class"))?.includes("scene--tensor")) throw new Error("tensor scene missing");
+  await page.locator(".atlas-dot").last().click();
+  await page.waitForTimeout(120);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "einsum") throw new Error("tensor scene did not reach einsum");
+  ok("new linear-algebra and tensor scenes switch focuses");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });

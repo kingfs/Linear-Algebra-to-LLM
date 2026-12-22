@@ -1,0 +1,531 @@
+/* QuantScene · 量化 / 尺度
+   所有规则都锁在 .scene--quant 下；颜色只用语义 token，随明暗主题自动切换。 */
+
+.scene--quant {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--signal) 9%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg));
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink) 10%, transparent), var(--shadow);
+  isolation: isolate;
+}
+
+.scene--quant .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene--quant text {
+  font-family: var(--font-sans);
+}
+
+.scene--quant .q-title {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.scene--quant .q-kicker {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* 存储位宽条 */
+.scene--quant .q-bits-float,
+.scene--quant .q-bits-int4 {
+  transition: opacity 0.32s ease;
+}
+
+.scene--quant .q-bits-int4 {
+  opacity: 0;
+}
+
+.scene--quant .q-bits-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--quant .q-bits-mem {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.scene--quant .q-bit-cell {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  transition: fill 0.32s ease, stroke 0.32s ease;
+}
+
+.scene--quant .q-bit-cell--int4 {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+/* 数轴与区间 */
+.scene--quant .q-ruler,
+.scene--quant .q-grid,
+.scene--quant .q-snap,
+.scene--quant .q-xhat,
+.scene--quant .q-err-hl,
+.scene--quant .q-s-bracket,
+.scene--quant .q-range {
+  transition: opacity 0.32s ease;
+}
+
+.scene--quant .q-range,
+.scene--quant .q-grid,
+.scene--quant .q-snap,
+.scene--quant .q-xhat,
+.scene--quant .q-err-hl,
+.scene--quant .q-s-bracket {
+  opacity: 0;
+}
+
+.scene--quant .q-range-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-range-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.scene--quant .q-axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.scene--quant .q-x-dot {
+  fill: var(--accent);
+  stroke: var(--bg-elev);
+  stroke-width: 1.5;
+  transition: opacity 0.32s ease;
+}
+
+.scene--quant .q-x-label {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity 0.32s ease;
+}
+
+.scene--quant .q-tick {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+
+.scene--quant .q-grid-label {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  transition: fill 0.32s ease;
+}
+
+.scene--quant .q-grid-label--zero {
+  fill: var(--ink-soft);
+  font-weight: 700;
+}
+
+.scene--quant .q-snap-arrow {
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.scene--quant .q-xhat-dot {
+  fill: var(--signal);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+
+.scene--quant .q-err-seg {
+  stroke: var(--signal);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.scene--quant .q-err-label {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.scene--quant .q-s-line {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+
+.scene--quant .q-s-label {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* 面板 */
+.scene--quant .q-sheet {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.scene--quant .q-sheet-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--quant .q-sheet-title {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.scene--quant .q-sheet-sub {
+  fill: var(--ink-faint);
+  font-size: 11px;
+}
+
+.scene--quant .q-note {
+  fill: var(--ink-faint);
+  font-size: 10.5px;
+}
+
+.scene--quant .q-mono-sm {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.scene--quant .q-col-head {
+  fill: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.scene--quant .q-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--quant .q-qbox {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-qval {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--quant .q-xhat-val {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--quant .q-formula-card {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-formula-big {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.scene--quant .q-zoom-axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.scene--quant .q-layout {
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-layout--sign {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+
+.scene--quant .q-layout--exp {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.scene--quant .q-layout--mant {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+}
+
+.scene--quant .q-layout-text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scene--quant .q-err-track {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene--quant .q-err-fill {
+  fill: var(--signal);
+}
+
+.scene--quant .q-err-value {
+  fill: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.scene--quant .q-bound-line {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+
+.scene--quant .q-bound-label {
+  fill: var(--signal-strong, var(--signal));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.scene--quant .q-card {
+  fill: var(--bg-soft);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-card-title {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.scene--quant .q-block-cell {
+  stroke-width: 1.2;
+}
+
+.scene--quant .q-block-cell--zero {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+
+.scene--quant .q-block-cell--keep {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.scene--quant .q-block-text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.scene--quant .q-block-text--zero {
+  fill: var(--signal-strong, var(--signal));
+  font-size: 11px;
+}
+
+/* —— 6 个 focus 状态：每步至少换面板、刻度/高亮、位宽条或误差条 —— */
+
+/* 1. float：连续取值 + fp16 16 bit */
+.scene--quant.is-float .q-bits-float {
+  opacity: 1;
+}
+
+.scene--quant.is-float .q-bits-int4 {
+  opacity: 0;
+}
+
+.scene--quant.is-float .q-ruler {
+  opacity: 1;
+}
+
+.scene--quant.is-float .q-x-dot {
+  fill: var(--accent);
+}
+
+.scene--quant.is-float .q-x-label {
+  fill: var(--ink-soft);
+}
+
+.scene--quant.is-float .q-sheet--float {
+  opacity: 1;
+}
+
+/* 2. scale：固定步长网格与量程出现，位宽切换为 int4 */
+.scene--quant.is-scale .q-bits-float,
+.scene--quant.is-scale .q-sheet--float {
+  opacity: 0;
+}
+
+.scene--quant.is-scale .q-bits-int4 {
+  opacity: 1;
+}
+
+.scene--quant.is-scale .q-range,
+.scene--quant.is-scale .q-grid,
+.scene--quant.is-scale .q-s-bracket {
+  opacity: 1;
+}
+
+.scene--quant.is-scale .q-sheet--scale {
+  opacity: 1;
+}
+
+/* 3. quantize：吸附箭头出现，整数刻度成为信号色 */
+.scene--quant.is-quantize .q-bits-float,
+.scene--quant.is-quantize .q-sheet--float {
+  opacity: 0;
+}
+
+.scene--quant.is-quantize .q-bits-int4 {
+  opacity: 1;
+}
+
+.scene--quant.is-quantize .q-range {
+  opacity: 0.35;
+}
+
+.scene--quant.is-quantize .q-grid,
+.scene--quant.is-quantize .q-snap,
+.scene--quant.is-quantize .q-s-bracket {
+  opacity: 1;
+}
+
+.scene--quant.is-quantize .q-grid-label {
+  fill: var(--signal-strong, var(--signal));
+}
+
+.scene--quant.is-quantize .q-sheet--quantize {
+  opacity: 1;
+}
+
+/* 4. dequantize：网格上出现反量化点，原值退后 */
+.scene--quant.is-dequantize .q-bits-float {
+  opacity: 0;
+}
+
+.scene--quant.is-dequantize .q-bits-int4 {
+  opacity: 1;
+}
+
+.scene--quant.is-dequantize .q-range {
+  opacity: 0.35;
+}
+
+.scene--quant.is-dequantize .q-grid,
+.scene--quant.is-dequantize .q-xhat {
+  opacity: 1;
+}
+
+.scene--quant.is-dequantize .q-grid-label {
+  fill: var(--accent-ink, var(--accent));
+}
+
+.scene--quant.is-dequantize .q-x-dot,
+.scene--quant.is-dequantize .q-x-label {
+  opacity: 0.45;
+}
+
+.scene--quant.is-dequantize .q-sheet--dequantize {
+  opacity: 1;
+}
+
+/* 5. error：误差段与误差条出现 */
+.scene--quant.is-error .q-bits-float {
+  opacity: 0;
+}
+
+.scene--quant.is-error .q-bits-int4 {
+  opacity: 1;
+}
+
+.scene--quant.is-error .q-grid,
+.scene--quant.is-error .q-xhat,
+.scene--quant.is-error .q-err-hl {
+  opacity: 1;
+}
+
+.scene--quant.is-error .q-grid-label {
+  fill: var(--signal-strong, var(--signal));
+}
+
+.scene--quant.is-error .q-x-dot,
+.scene--quant.is-error .q-x-label {
+  opacity: 0.55;
+}
+
+.scene--quant.is-error .q-sheet--error {
+  opacity: 1;
+}
+
+/* 6. block：数轴退后，per-tensor / 每块缩放对比成为主体 */
+.scene--quant.is-block .q-bits-float,
+.scene--quant.is-block .q-range,
+.scene--quant.is-block .q-s-bracket,
+.scene--quant.is-block .q-xhat,
+.scene--quant.is-block .q-err-hl,
+.scene--quant.is-block .q-snap {
+  opacity: 0;
+}
+
+.scene--quant.is-block .q-bits-int4 {
+  opacity: 1;
+}
+
+.scene--quant.is-block .q-ruler,
+.scene--quant.is-block .q-grid {
+  opacity: 0.16;
+}
+
+.scene--quant.is-block .q-bit-cell--int4 {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+
+.scene--quant.is-block .q-sheet--block {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--quant *,
+  .scene--quant *::before,
+  .scene--quant *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,366 @@
+/* 向量空间场景：全部规则限定在 .scene--space 下，配色只用全局语义变量 */
+
+.scene--space {
+  background:
+    radial-gradient(90% 80% at 86% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--bg-elev), var(--bg-soft));
+}
+
+.scene--space .scene__svg text { font-family: var(--font-sans); }
+
+/* 标题与步骤 */
+.scene--space .spc-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  fill: var(--ink-soft);
+}
+.scene--space .spc-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  fill: var(--ink-soft);
+}
+
+/* 坐标网格 */
+.scene--space .spc-grid-line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--space .spc-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+.scene--space .spc-axis-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+/* 每拍只显示自己的一组图形 */
+.scene--space .spc-span,
+.scene--space .spc-indep,
+.scene--space .spc-basis,
+.scene--space .spc-coords,
+.scene--space .spc-rank,
+.scene--space .spc-subspace {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.scene--space.is-span .spc-span,
+.scene--space.is-independence .spc-indep,
+.scene--space.is-basis .spc-basis,
+.scene--space.is-coordinates .spc-coords,
+.scene--space.is-rank .spc-rank,
+.scene--space.is-subspace .spc-subspace {
+  opacity: 1;
+}
+
+/* 顶部说明卡 */
+.scene--space .spc-note-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.scene--space .spc-note-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--space .spc-note-sub {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+
+/* 1 拍：张成 */
+.scene--space .spc-span-plane {
+  fill: color-mix(in srgb, var(--accent) 9%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 5;
+}
+.scene--space .spc-lattice-dot {
+  fill: var(--accent);
+  opacity: .75;
+  animation: spc-pulse 3.2s ease-in-out infinite;
+}
+
+/* 2 拍：无关；3 拍：基 */
+.scene--space .spc-para {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.scene--space .spc-para--basis {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+}
+.scene--space .spc-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.scene--space .spc-b3 {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 5;
+  animation: spc-dash 2.4s linear infinite;
+}
+.scene--space .spc-vec-label {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+}
+.scene--space .spc-vec-label--b1 { fill: var(--accent-ink, var(--accent)); }
+.scene--space .spc-vec-label--b2 { fill: var(--ink); }
+.scene--space .spc-vec-label--v { fill: var(--signal-ink, var(--signal)); }
+.scene--space .spc-vec-label--b3 { fill: var(--signal-ink, var(--signal)); }
+
+/* 4 拍：坐标分解 */
+.scene--space .spc-coord-b1 {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.scene--space .spc-coord-b2 {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+.scene--space .spc-coord-v {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.scene--space .spc-coord-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scene--space .spc-coord-label--b1 { fill: var(--accent-ink, var(--accent)); }
+.scene--space .spc-coord-label--b2 { fill: var(--ink-soft); }
+
+/* 5 拍 / 6 拍：小标签 */
+.scene--space .spc-chip {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+.scene--space .spc-chip--hot {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.scene--space .spc-chip--signal {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+}
+.scene--space .spc-chip-text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--space .spc-chip--hot .spc-chip-text { fill: var(--accent-ink, var(--accent)); font-weight: 700; }
+.scene--space .spc-chip--signal .spc-chip-text { fill: var(--signal-ink, var(--signal)); font-weight: 700; }
+
+/* 6 拍：子空间 W = span{b₁} 是一条过原点的直线 */
+.scene--space .spc-w-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 18;
+  stroke-linecap: round;
+  opacity: .14;
+}
+.scene--space .spc-w-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.scene--space .spc-w-point {
+  fill: var(--accent-ink, var(--accent));
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+}
+.scene--space .spc-origin-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  animation: spc-pulse 2.6s ease-in-out infinite;
+}
+.scene--space .spc-w-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--accent-ink, var(--accent));
+}
+
+/* 常驻锚点向量：b₁、b₂、v */
+.scene--space .spc-arrow {
+  fill: none;
+  stroke-linecap: round;
+}
+.scene--space .spc-arrow--b1 { stroke: var(--accent); stroke-width: 3.2; }
+.scene--space .spc-arrow--b2 { stroke: var(--ink); stroke-width: 3; }
+.scene--space .spc-arrow--v { stroke: var(--signal); stroke-width: 3.2; }
+.scene--space .spc-origin { fill: var(--ink); }
+
+/* 右侧：判定清单 */
+.scene--space .spc-panel-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  fill: var(--ink-soft);
+}
+.scene--space .spc-row {
+  opacity: .72;
+  transition: opacity .28s ease;
+}
+.scene--space .spc-row-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.1;
+  transition: fill .28s ease, stroke .28s ease, stroke-width .28s ease;
+}
+.scene--space .spc-row-bar {
+  fill: var(--signal);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.scene--space .spc-row-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  fill: var(--ink-soft);
+}
+.scene--space .spc-row-title {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--space .spc-row-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--space .spc-check-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.scene--space .spc-check-mark {
+  fill: none;
+  stroke: var(--accent-ink, var(--accent));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene--space.is-span .spc-row--span,
+.scene--space.is-independence .spc-row--independence,
+.scene--space.is-basis .spc-row--basis,
+.scene--space.is-coordinates .spc-row--coordinates,
+.scene--space.is-rank .spc-row--rank,
+.scene--space.is-subspace .spc-row--subspace {
+  opacity: 1;
+}
+.scene--space.is-span .spc-row--span .spc-row-bg,
+.scene--space.is-independence .spc-row--independence .spc-row-bg,
+.scene--space.is-basis .spc-row--basis .spc-row-bg,
+.scene--space.is-coordinates .spc-row--coordinates .spc-row-bg,
+.scene--space.is-rank .spc-row--rank .spc-row-bg,
+.scene--space.is-subspace .spc-row--subspace .spc-row-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.scene--space.is-span .spc-row--span .spc-row-bar,
+.scene--space.is-independence .spc-row--independence .spc-row-bar,
+.scene--space.is-basis .spc-row--basis .spc-row-bar,
+.scene--space.is-coordinates .spc-row--coordinates .spc-row-bar,
+.scene--space.is-rank .spc-row--rank .spc-row-bar,
+.scene--space.is-subspace .spc-row--subspace .spc-row-bar {
+  opacity: 1;
+}
+.scene--space.is-span .spc-row--span .spc-row-title,
+.scene--space.is-independence .spc-row--independence .spc-row-title,
+.scene--space.is-basis .spc-row--basis .spc-row-title,
+.scene--space.is-coordinates .spc-row--coordinates .spc-row-title,
+.scene--space.is-rank .spc-row--rank .spc-row-title,
+.scene--space.is-subspace .spc-row--subspace .spc-row-title {
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--space.is-span .spc-row--span .spc-row-value,
+.scene--space.is-independence .spc-row--independence .spc-row-value,
+.scene--space.is-basis .spc-row--basis .spc-row-value,
+.scene--space.is-coordinates .spc-row--coordinates .spc-row-value,
+.scene--space.is-rank .spc-row--rank .spc-row-value,
+.scene--space.is-subspace .spc-row--subspace .spc-row-value {
+  fill: var(--ink);
+}
+.scene--space.is-span .spc-row--span .spc-check-circle,
+.scene--space.is-independence .spc-row--independence .spc-check-circle,
+.scene--space.is-basis .spc-row--basis .spc-check-circle,
+.scene--space.is-coordinates .spc-row--coordinates .spc-check-circle,
+.scene--space.is-rank .spc-row--rank .spc-check-circle,
+.scene--space.is-subspace .spc-row--subspace .spc-check-circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.scene--space.is-span .spc-row--span .spc-check-mark,
+.scene--space.is-independence .spc-row--independence .spc-check-mark,
+.scene--space.is-basis .spc-row--basis .spc-check-mark,
+.scene--space.is-coordinates .spc-row--coordinates .spc-check-mark,
+.scene--space.is-rank .spc-row--rank .spc-check-mark,
+.scene--space.is-subspace .spc-row--subspace .spc-check-mark {
+  stroke: var(--on-accent);
+}
+
+/* 结论条 */
+.scene--space .spc-verdict-bg {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.scene--space .spc-verdict-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--accent-ink, var(--accent));
+}
+.scene--space .spc-verdict-text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+@keyframes spc-pulse {
+  0%, 100% { opacity: .35; }
+  50% { opacity: .9; }
+}
+@keyframes spc-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--space .scene__svg *,
+  .scene--space .scene__svg *::before,
+  .scene--space .scene__svg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

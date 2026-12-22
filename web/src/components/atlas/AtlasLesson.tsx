@@ -10,6 +10,13 @@ import DistributionScene from "./scenes/DistributionScene";
 import MemoryScene from "./scenes/MemoryScene";
 import DecisionScene from "./scenes/DecisionScene";
 import PrecisionScene from "./scenes/PrecisionScene";
+import TensorScene from "./scenes/TensorScene";
+import SpaceScene from "./scenes/SpaceScene";
+import LinearMapScene from "./scenes/LinearMapScene";
+import DeterminantScene from "./scenes/DeterminantScene";
+import EigenScene from "./scenes/EigenScene";
+import ComputeScene from "./scenes/ComputeScene";
+import QuantScene from "./scenes/QuantScene";
 
 export type AtlasStep = { focus: string; title: string; body: string; note: string };
 export type AtlasCheck = { prompt: string; options: string[]; answer: number; explanation: string };
@@ -42,6 +49,13 @@ const SCENES: Record<string, typeof VectorScene> = {
   memory: MemoryScene,
   decision: DecisionScene,
   precision: PrecisionScene,
+  tensor: TensorScene,
+  space: SpaceScene,
+  "linear-map": LinearMapScene,
+  determinant: DeterminantScene,
+  eigen: EigenScene,
+  compute: ComputeScene,
+  quant: QuantScene,
 };
 
 const SCENE_LABELS: Record<string, string> = {
@@ -53,6 +67,13 @@ const SCENE_LABELS: Record<string, string> = {
   memory: "显存 / 预算",
   decision: "评测 / 决策",
   precision: "数值 / 浮点",
+  tensor: "张量 / 形状",
+  space: "空间 / 基",
+  "linear-map": "矩阵 / 线性映射",
+  determinant: "行列式 / 面积",
+  eigen: "特征值 / 方向",
+  compute: "GEMM / 算力",
+  quant: "量化 / 尺度",
 };
 
 export default function AtlasLesson({

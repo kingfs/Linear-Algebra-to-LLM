@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import AtlasLesson from "../../components/atlas/AtlasLesson";
 import atlasData from "../../data/atlas.json";
 import { withBase } from "../../lib/base";
+import MathText from "../../lib/MathText";
 
 export function getStaticPaths() {
   return (atlasData.lessons as any[]).map((lesson) => ({
@@ -35,7 +36,7 @@ const lessons = (atlasData.lessons as any[]).map((l) => ({
       </div>
       <div class="eyebrow">图解课堂 · {lesson.concept}</div>
       <h1 style="font-family:var(--font-serif);font-size:clamp(30px,4vw,46px);line-height:1.2;margin:8px 0 8px;">{lesson.title}</h1>
-      <p class="lead" style="max-width:760px;">{lesson.subtitle}。{lesson.summary}</p>
+      <p class="lead" style="max-width:760px;"><MathText text={`${lesson.subtitle}。${lesson.summary}`} /></p>
     </div>
     <AtlasLesson client:load lesson={lesson} lessons={lessons} />
   </div>

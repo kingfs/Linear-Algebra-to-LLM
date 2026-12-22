@@ -1,0 +1,321 @@
+/* LinearMapScene —— 线性映射 A = [[2,1],[1,3]]，x=(1,2) → Ax=(4,7)。
+   所有规则限定在 .scene--linear-map 下，颜色只取主题变量。 */
+
+.scene--linear-map .scene-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 网格 ---------- */
+.scene--linear-map .lm-grid-line { stroke: var(--line); stroke-width: 1; }
+.scene--linear-map .lm-mapped-line {
+  stroke: color-mix(in srgb, var(--signal) 36%, var(--line-strong));
+  stroke-width: 1.1;
+}
+.scene--linear-map .lm-mapped-axis {
+  stroke: color-mix(in srgb, var(--signal) 72%, var(--line-strong));
+  stroke-width: 1.5;
+}
+
+/* ---------- 文字 ---------- */
+.scene--linear-map .lm-headline-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  fill: var(--ink-soft);
+}
+.scene--linear-map .lm-vec-label {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--linear-map .lm-vec-label--accent { fill: var(--accent-ink, var(--accent)); }
+.scene--linear-map .lm-vec-label--signal { fill: var(--signal-strong, var(--signal)); }
+.scene--linear-map .lm-vec-label--ink { fill: var(--ink); }
+.scene--linear-map .lm-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+
+/* ---------- 向量、点、标签 ---------- */
+.scene--linear-map .lm-arrow {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.scene--linear-map .lm-arrow--x { stroke: var(--accent); }
+.scene--linear-map .lm-arrow--e { stroke: var(--accent); stroke-width: 2.2; }
+.scene--linear-map .lm-arrow--a { stroke: var(--signal); stroke-width: 3; }
+.scene--linear-map .lm-arrow--b { stroke: var(--ink); stroke-width: 3.4; }
+.scene--linear-map .lm-point { stroke: var(--bg-elev); stroke-width: 2; }
+.scene--linear-map .lm-point--x { fill: var(--accent); }
+.scene--linear-map .lm-point--a { fill: var(--signal); }
+.scene--linear-map .lm-point--b { fill: var(--signal); }
+
+/* ---------- 方格、平行四边形、组合项 ---------- */
+.scene--linear-map .lm-unit-square {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 4;
+}
+.scene--linear-map .lm-span-shape {
+  fill: color-mix(in srgb, var(--signal) 10%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+.scene--linear-map .lm-combine-shape {
+  fill: color-mix(in srgb, var(--signal) 16%, transparent);
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+.scene--linear-map .lm-term {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 8 5;
+}
+.scene--linear-map .lm-term--a2 { stroke: var(--signal); }
+.scene--linear-map .lm-term--a1 { stroke: var(--accent); }
+.scene--linear-map .lm-term-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--linear-map .lm-term-label--a2 { fill: var(--signal-strong, var(--signal)); }
+.scene--linear-map .lm-term-label--a1 { fill: var(--accent-ink, var(--accent)); }
+
+/* ---------- 逆映射 ---------- */
+.scene--linear-map .lm-inv-arrow {
+  fill: none;
+  stroke: var(--signal-strong, var(--signal));
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 8 6;
+  animation: lm-flow 1.4s linear infinite;
+}
+.scene--linear-map .lm-return-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 4;
+}
+.scene--linear-map .lm-tag-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.scene--linear-map .lm-tag-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 行点积卡片 ---------- */
+.scene--linear-map .lm-card-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.scene--linear-map .lm-card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--linear-map .lm-card-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.scene--linear-map .lm-card-result {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--signal-strong, var(--signal));
+}
+
+/* ---------- 右侧面板 ---------- */
+.scene--linear-map .lm-panel-bg {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.scene--linear-map .lm-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--linear-map .lm-panel-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+}
+.scene--linear-map .lm-panel-mid {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--linear-map .lm-panel-big {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.scene--linear-map .lm-panel-big--accent { fill: var(--accent-ink, var(--accent)); }
+.scene--linear-map .lm-panel-big--signal { fill: var(--signal-strong, var(--signal)); }
+.scene--linear-map .lm-panel-formula {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: -.01em;
+  fill: var(--ink-soft);
+}
+.scene--linear-map .lm-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  fill: var(--signal-strong, var(--signal));
+}
+.scene--linear-map .lm-panel-muted {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-faint);
+}
+.scene--linear-map .lm-panel-rule { stroke: var(--line); stroke-width: 1; }
+.scene--linear-map .lm-matrix-bracket {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.scene--linear-map .lm-matrix-num {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* ---------- 底部 callout（沿用 atlas.css 的基类，仅统一中文字体） ---------- */
+.scene--linear-map .scene-callout-text { font-family: var(--font-sans); }
+
+/* ---------- 步骤可见性 ---------- */
+.scene--linear-map .lm-headline,
+.scene--linear-map .lm-panel,
+.scene--linear-map .lm-orig-grid,
+.scene--linear-map .lm-mapped-grid,
+.scene--linear-map .lm-unit-orig,
+.scene--linear-map .lm-span-shape,
+.scene--linear-map .lm-combine,
+.scene--linear-map .lm-basis,
+.scene--linear-map .lm-input,
+.scene--linear-map .lm-columns,
+.scene--linear-map .lm-output,
+.scene--linear-map .lm-inverse,
+.scene--linear-map .lm-row-card {
+  transition: opacity .34s ease;
+}
+
+.scene--linear-map .lm-headline,
+.scene--linear-map .lm-panel,
+.scene--linear-map .lm-mapped-grid,
+.scene--linear-map .lm-unit-orig,
+.scene--linear-map .lm-span-shape,
+.scene--linear-map .lm-combine,
+.scene--linear-map .lm-basis,
+.scene--linear-map .lm-input,
+.scene--linear-map .lm-columns,
+.scene--linear-map .lm-output,
+.scene--linear-map .lm-inverse,
+.scene--linear-map .lm-row-card {
+  opacity: 0;
+}
+.scene--linear-map .lm-orig-grid { opacity: 1; }
+
+/* input */
+.scene--linear-map.is-input .lm-headline--input,
+.scene--linear-map.is-input .lm-panel--input { opacity: 1; }
+.scene--linear-map.is-input .lm-orig-grid { opacity: 1; }
+.scene--linear-map.is-input .lm-input { opacity: 1; }
+.scene--linear-map.is-input .lm-basis { opacity: .1; }
+
+/* basis */
+.scene--linear-map.is-basis .lm-headline--basis,
+.scene--linear-map.is-basis .lm-panel--basis { opacity: 1; }
+.scene--linear-map.is-basis .lm-orig-grid { opacity: 1; }
+.scene--linear-map.is-basis .lm-input { opacity: .26; }
+.scene--linear-map.is-basis .lm-basis { opacity: 1; }
+.scene--linear-map.is-basis .lm-columns { opacity: .9; }
+.scene--linear-map.is-basis .lm-span-shape { opacity: .22; }
+
+/* columns */
+.scene--linear-map.is-columns .lm-headline--columns,
+.scene--linear-map.is-columns .lm-panel--columns { opacity: 1; }
+.scene--linear-map.is-columns .lm-orig-grid { opacity: 1; }
+.scene--linear-map.is-columns .lm-input { opacity: .55; }
+.scene--linear-map.is-columns .lm-basis { opacity: .22; }
+.scene--linear-map.is-columns .lm-columns { opacity: 1; }
+.scene--linear-map.is-columns .lm-span-shape { opacity: .95; }
+.scene--linear-map.is-columns .lm-combine { opacity: 1; }
+.scene--linear-map.is-columns .lm-output { opacity: 1; }
+
+/* combine：行点积卡片 + 保留少量列组合作对照 */
+.scene--linear-map.is-combine .lm-headline--combine,
+.scene--linear-map.is-combine .lm-panel--combine { opacity: 1; }
+.scene--linear-map.is-combine .lm-orig-grid { opacity: 1; }
+.scene--linear-map.is-combine .lm-input { opacity: .7; }
+.scene--linear-map.is-combine .lm-basis { opacity: .15; }
+.scene--linear-map.is-combine .lm-columns { opacity: .55; }
+.scene--linear-map.is-combine .lm-span-shape { opacity: .18; }
+.scene--linear-map.is-combine .lm-combine { opacity: .55; }
+.scene--linear-map.is-combine .lm-output { opacity: 1; }
+.scene--linear-map.is-combine .lm-row-card { opacity: 1; }
+
+/* transform */
+.scene--linear-map.is-transform .lm-headline--transform,
+.scene--linear-map.is-transform .lm-panel--transform { opacity: 1; }
+.scene--linear-map.is-transform .lm-orig-grid { opacity: .24; }
+.scene--linear-map.is-transform .lm-mapped-grid { opacity: 1; }
+.scene--linear-map.is-transform .lm-unit-orig { opacity: 1; }
+.scene--linear-map.is-transform .lm-span-shape { opacity: .9; }
+.scene--linear-map.is-transform .lm-input { opacity: .16; }
+.scene--linear-map.is-transform .lm-basis { opacity: .2; }
+.scene--linear-map.is-transform .lm-columns { opacity: .5; }
+.scene--linear-map.is-transform .lm-combine { opacity: .25; }
+.scene--linear-map.is-transform .lm-output { opacity: 1; }
+
+/* inverse */
+.scene--linear-map.is-inverse .lm-headline--inverse,
+.scene--linear-map.is-inverse .lm-panel--inverse { opacity: 1; }
+.scene--linear-map.is-inverse .lm-orig-grid { opacity: .6; }
+.scene--linear-map.is-inverse .lm-mapped-grid { opacity: .16; }
+.scene--linear-map.is-inverse .lm-unit-orig { opacity: 1; }
+.scene--linear-map.is-inverse .lm-input { opacity: 1; }
+.scene--linear-map.is-inverse .lm-columns { opacity: .12; }
+.scene--linear-map.is-inverse .lm-output { opacity: 1; }
+.scene--linear-map.is-inverse .lm-inverse { opacity: 1; }
+
+@keyframes lm-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--linear-map *,
+  .scene--linear-map *::before,
+  .scene--linear-map *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

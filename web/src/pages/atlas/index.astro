@@ -5,6 +5,7 @@ import knowledge from "../../data/knowledge-map.json";
 import nav from "../../data/nav.json";
 import stats from "../../data/stats.json";
 import { withBase } from "../../lib/base";
+import MathText from "../../lib/MathText";
 
 const lessons = atlasData.lessons as any[];
 const kMap = knowledge as any;
@@ -70,7 +71,7 @@ const first = lessons[0];
             <span>{lesson.steps.length} 步</span>
           </div>
           <h3>{lesson.title}</h3>
-          <p>{lesson.summary}</p>
+          <p><MathText text={lesson.summary} /></p>
           <span class="lesson-card-cta">进入图解 →</span>
         </div>
       </a>
