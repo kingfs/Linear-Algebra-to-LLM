@@ -474,6 +474,21 @@ if (fs.existsSync(lessonsPath)) {
     if (!Number.isInteger(check.answer) || check.answer < 0 || check.answer >= (check.options?.length || 0)) {
       errors.push(`${where}: check.answer 下标无效`);
     }
+    if (raw.sceneCopy !== undefined) {
+      if (!raw.sceneCopy || typeof raw.sceneCopy !== "object" || Array.isArray(raw.sceneCopy)) {
+        errors.push(`${where}: sceneCopy 必须是 { focus: [label, note] } 对象`);
+      } else {
+        for (const [key, value] of Object.entries(raw.sceneCopy)) {
+          if (focusSeq && !focusSeq.includes(key)) errors.push(`${where}: sceneCopy.${key} 不在 scene 的 focus 序列中`);
+          if (!Array.isArray(value) || value.length !== 2 || value.some((x) => typeof x !== "string" || !x.trim())) {
+            errors.push(`${where}: sceneCopy.${key} 必须是两个非空字符串 [label, note]`);
+          }
+        }
+      }
+    }
+    if (raw.sceneConfig !== undefined && (!raw.sceneConfig || typeof raw.sceneConfig !== "object" || Array.isArray(raw.sceneConfig))) {
+      errors.push(`${where}: sceneConfig 必须是对象`);
+    }
     atlasLessons.push({
       ...raw,
       order: Number(raw.order),

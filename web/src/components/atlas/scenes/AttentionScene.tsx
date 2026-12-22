@@ -1,3 +1,5 @@
+import type { SceneProps } from "./types";
+
 const CALLOUT: Record<string, [string, string]> = {
   tokens: ["输入", "T 个 token 各有一个 D 维向量：X ∈ ℝ^{T×D}"],
   qkv: ["投影", "同一份 X 乘三个矩阵，得到 Q、K、V"],
@@ -23,8 +25,8 @@ const WEIGHTS = [
   [0.36, 0.12, 0.18, 0.34],
 ];
 
-export default function AttentionScene({ focus }: { focus: string; stepIndex?: number }) {
-  const callout = CALLOUT[focus] || CALLOUT.tokens;
+export default function AttentionScene({ focus, copy }: SceneProps) {
+  const callout = copy?.[focus] || CALLOUT[focus] || CALLOUT.tokens;
   const is = (k: string) => focus === k;
   return (
     <div className={`scene scene--attention is-${focus}`} data-focus={focus}>

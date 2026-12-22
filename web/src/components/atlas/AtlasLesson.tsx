@@ -5,6 +5,11 @@ import { withBase } from "../../lib/base";
 import VectorScene from "./scenes/VectorScene";
 import TransformScene from "./scenes/TransformScene";
 import AttentionScene from "./scenes/AttentionScene";
+import OptimizationScene from "./scenes/OptimizationScene";
+import DistributionScene from "./scenes/DistributionScene";
+import MemoryScene from "./scenes/MemoryScene";
+import DecisionScene from "./scenes/DecisionScene";
+import PrecisionScene from "./scenes/PrecisionScene";
 
 export type AtlasStep = { focus: string; title: string; body: string; note: string };
 export type AtlasCheck = { prompt: string; options: string[]; answer: number; explanation: string };
@@ -23,6 +28,8 @@ export type AtlasLessonData = {
   difficulty: number;
   steps: AtlasStep[];
   check: AtlasCheck;
+  sceneCopy?: Record<string, [string, string]>;
+  sceneConfig?: Record<string, unknown>;
 };
 export type AtlasLessonMeta = { id: string; route: string; title: string; order: number };
 
@@ -30,12 +37,22 @@ const SCENES: Record<string, typeof VectorScene> = {
   vectors: VectorScene,
   transform: TransformScene,
   attention: AttentionScene,
+  optimization: OptimizationScene,
+  distribution: DistributionScene,
+  memory: MemoryScene,
+  decision: DecisionScene,
+  precision: PrecisionScene,
 };
 
 const SCENE_LABELS: Record<string, string> = {
   vectors: "向量 / 投影",
   transform: "矩阵 / 变换",
   attention: "Attention / 链路",
+  optimization: "优化 / 迭代",
+  distribution: "分布 / 数据",
+  memory: "显存 / 预算",
+  decision: "评测 / 决策",
+  precision: "数值 / 浮点",
 };
 
 export default function AtlasLesson({
@@ -130,7 +147,7 @@ export default function AtlasLesson({
         </div>
 
         {Scene ? (
-          <Scene focus={current.focus} stepIndex={step} />
+          <Scene focus={current.focus} stepIndex={step} copy={lesson.sceneCopy} config={lesson.sceneConfig} />
         ) : (
           <div className="empty">这个 scene 还没有注册：{lesson.scene}</div>
         )}

@@ -125,6 +125,8 @@ try {
   await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });
   const conceptCount = await page.locator(".km-concept").count();
   if (conceptCount !== 103) throw new Error(`knowledge map expected 103 concepts, got ${conceptCount}`);
+  const lessonCount = await page.locator(".lesson-card").count();
+  if (lessonCount !== 13) throw new Error(`atlas expected 13 lessons, got ${lessonCount}`);
   await page.goto(`${BASE}/atlas/dot-product/`, { waitUntil: "networkidle" });
   await page.waitForSelector(".scene", { timeout: 10000 });
   if ((await page.locator(".scene").getAttribute("data-focus")) !== "pair") throw new Error("atlas lesson did not start at pair");
@@ -139,6 +141,15 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector(".atlas-success", { timeout: 5000 });
   ok("atlas knowledge map lists 103 concepts; lesson steps, checkpoint and progress persist");
+
+  await page.goto(`${BASE}/atlas/whitening/`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".scene", { timeout: 10000 });
+  const whiteningClass = await page.locator(".scene").getAttribute("class");
+  if (!whiteningClass?.includes("dist-mode-whitening")) throw new Error(`whitening scene mode missing: ${whiteningClass}`);
+  await page.locator(".atlas-dot").nth(4).click();
+  await page.waitForTimeout(150);
+  if ((await page.locator(".scene").getAttribute("data-focus")) !== "transform") throw new Error("whitening scene did not follow focus");
+  ok("new distribution scene mode and lesson focus work");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/atlas/`, { waitUntil: "networkidle" });

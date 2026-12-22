@@ -1,3 +1,5 @@
+import type { SceneProps } from "./types";
+
 const CALLOUT: Record<string, [string, string]> = {
   circle: ["单位圆", "所有长度为 1 的方向组成一个圆"],
   rotate: ["Vᵀ", "先转到输入的正交方向，形状不变"],
@@ -7,8 +9,8 @@ const CALLOUT: Record<string, [string, string]> = {
   lora: ["LoRA", "ΔW = BA，r ≪ d：把更新限制在低秩子空间"],
 };
 
-export default function TransformScene({ focus }: { focus: string; stepIndex?: number }) {
-  const callout = CALLOUT[focus] || CALLOUT.circle;
+export default function TransformScene({ focus, copy }: SceneProps) {
+  const callout = copy?.[focus] || CALLOUT[focus] || CALLOUT.circle;
   return (
     <div className={`scene scene--transform is-${focus}`} data-focus={focus}>
       <svg viewBox="0 0 720 540" role="img" aria-label="SVD 几何示意：单位圆经过旋转、拉伸、再旋转变成椭圆，截断秩 1 后变成线段" className="scene-svg">

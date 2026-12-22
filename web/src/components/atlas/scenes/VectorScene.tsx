@@ -1,3 +1,5 @@
+import type { SceneProps } from "./types";
+
 const CALLOUT: Record<string, [string, string]> = {
   pair: ["两个向量", "长度和方向都在，但排序只需要一个数"],
   shadow: ["投影", "u·v = |v| ×（u 在 v 上的影子）"],
@@ -7,8 +9,8 @@ const CALLOUT: Record<string, [string, string]> = {
   attention: ["Attention", "q·k_j 是一排匹配分，再除以 √d_k"],
 };
 
-export default function VectorScene({ focus }: { focus: string; stepIndex?: number }) {
-  const callout = CALLOUT[focus] || CALLOUT.pair;
+export default function VectorScene({ focus, copy }: SceneProps) {
+  const callout = copy?.[focus] || CALLOUT[focus] || CALLOUT.pair;
   const is = (k: string) => focus === k;
   return (
     <div className={`scene scene--vectors is-${focus}`} data-focus={focus}>

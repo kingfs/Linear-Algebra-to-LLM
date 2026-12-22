@@ -66,7 +66,7 @@ lessons:
       explanation: '点积对两个向量的长度都敏感：$\mathbf{u}$ 乘 2，所有商品的分数一起乘 2，但原本长度大的商品乘出来的数更大，排序会被长度放大。方向没变、夹角也没变，所以变负和不变都不对；余弦把长度除掉，才只看方向。'
 
   - id: svd-geometry
-    order: 2
+    order: 3
     scene: transform
     concept: "7.1"
     source: "07-SVD/01-SVD的几何.md"
@@ -130,7 +130,7 @@ lessons:
       explanation: 'SVD 是 $A=U\Sigma V^\top$：$V$ 选输入正交方向，$\Sigma$ 沿轴做非负拉伸，$U$ 给出输出椭圆的正交方向。非对称矩阵一样可以做 SVD，椭圆只是可能倾斜；奇异值非负。特征值只对标量矩阵或方阵的特定方向才有意义，不能替代奇异值。'
 
   - id: attention-qkv
-    order: 3
+    order: 8
     scene: attention
     concept: "11.3"
     source: "11-大模型专题/03-Attention-上-QKV.md"
@@ -192,3 +192,687 @@ lessons:
         - "缓存 K/V 后就不必计算注意力分数了"
       answer: 1
       explanation: "第 $t$ 步的 query 只需要拿来和所有历史 key 打分；它不会在后续步骤再被查询，所以缓存 Q 没有收益。历史 K/V 则会被后续每个新 query 反复使用。K/V 和 Q 的维度通常相同；Q 当然要参与分数计算；缓存 K/V 只是省去重复投影，当前 query 仍要和缓存里的每个 key 算点积。"
+
+  - id: cosine-similarity
+    order: 2
+    scene: vectors
+    concept: "1.5"
+    source: "01-向量与几何/05-余弦相似度.md"
+    cover: cosine-angle.svg
+    title: "余弦相似度：只比方向"
+    subtitle: "先归一化，再谈像不像"
+    summary: "把两个向量缩到同一长度，点积剩余弦；相关与长度混在一起时，余弦先做除法。"
+    minutes: 8
+    difficulty: 1
+    sceneCopy:
+      pair: ['两个向量', '长度与方向都在；相似度该看哪一个？']
+      shadow: ['投影', 'u 在 v 上的影子：|u|cosθ']
+      sign: ['符号', 'θ > 90°：余弦为负；θ < 90°：为正']
+      scale: ['长度不变性', 'u 放大 2 倍：点积×2，余弦不变']
+      cosine: ['余弦', '先归一化：cos θ = u·v / (|u||v|)']
+      attention: ['检索', 'RAG 用余弦/归一化内积；attention 只除 √d_k']
+    steps:
+      - focus: pair
+        title: "两个向量，先问方向"
+        body: |-
+          把 query 和文档编码成向量后，长度常被文本长短或编码方式带偏；余弦相似度只问：两个方向有多一致？图上的两条箭头就是待比较的向量。
+
+          点积给出了一个数，但它把两个长度也乘了进去；余弦要做的第一件事，就是把长度拿掉。
+        note: "先看方向和长度，别直接比点积。"
+      - focus: shadow
+        title: "投影：影子有多长"
+        body: |-
+          把 $\mathbf{u}$ 投到 $\mathbf{v}$ 的方向上，影子长度是 $\|\mathbf{u}\|\cos\theta$；它就是点积里由方向贡献的部分。图上橙色的影子落在 $\mathbf{v}$ 这条射线上。
+
+          方向相反时影子落在负方向，所以余弦也会变成负数。
+        note: "影子长度 = |u|cosθ；正负表示同向或反向。"
+      - focus: sign
+        title: "符号：顺着还是逆着"
+        body: |-
+          夹角小于 $90^\circ$ 时余弦为正；等于 $90^\circ$ 时为 0；大于 $90^\circ$ 时为负。取值范围是 $[-1,1]$。
+
+          所以余弦不是距离：1 表示方向完全一致，-1 表示完全相反，0 表示正交。
+        note: "余弦为 0 只说明正交，不代表两个变量毫无关系。"
+      - focus: scale
+        title: "长度不影响余弦"
+        body: |-
+          把 $\mathbf{u}$ 整体乘 2，点积乘 2，$\|\mathbf{u}\|$ 也乘 2，比值不变。图上的 $2\mathbf{u}$ 与 $\mathbf{u}$ 方向完全相同。
+
+          这让余弦适合比较长度差异很大的对象，比如长短不一的文档或测序深度不同的细胞。
+        note: "先归一化再点积，等价于余弦。"
+      - focus: cosine
+        title: "余弦公式与归一化"
+        body: |-
+          $\cos\theta=\dfrac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}$，范围 $[-1,1]$。先把两个向量各自除以长度，点积就只剩余弦。
+
+          工程上常先归一化再点积，省掉每次比较的一步除法；注意零向量不能归一化。
+        note: "两个单位向量的点积就是余弦。"
+      - focus: attention
+        title: "放到检索与大模型里"
+        body: |-
+          RAG 和双塔检索常用余弦，或先把向量归一化再做内积来取 top-k；对比学习也常把相似度限制在余弦范围内。
+
+          注意：attention 打分是 $\mathbf{q}\cdot\mathbf{k}_j/\sqrt{d_k}$，不是余弦；Q/K 是学出来的投影，分母也不同。
+        note: "检索用余弦；attention 用缩放点积，别混为一谈。"
+    check:
+      prompt: '为什么余弦相似度能去掉“向量越长越相似”的影响？'
+      options:
+        - '余弦等于点积，所以也会随着长度变大'
+        - '余弦先除以两个向量的长度，长度在比值里被约掉'
+        - '余弦只取非负值，所以永远在 0 到 1 之间'
+        - '余弦越大表示两个向量越接近正交'
+      answer: 1
+      explanation: '余弦 = u·v/(|u||v|)：长度在分母里被约掉，只剩方向。它的范围是 [-1,1]，0 才表示正交。A 错在忽略归一化；C 错在范围；D 错在把“大”当成“正交”。'
+
+  - id: gradient-descent
+    order: 4
+    scene: optimization
+    concept: "8.7"
+    source: "08-微积分与优化/07-梯度下降与牛顿法.md"
+    cover: gradient-descent.svg
+    title: "梯度下降：学习率与牛顿步"
+    subtitle: "沿最陡方向走，还是一步看到曲率"
+    summary: "从等高线、梯度、一步、学习率、Hessian 到条件数，看为什么大模型训练主要用一阶方法。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: landscape
+        title: "山谷与损失曲面"
+        body: |-
+          把参数想成地面上的点，损失 $C(\mathbf{x})$ 是高度。梯度下降从一个起点出发，只看当前位置的斜率，反复选下一步。
+
+          图上的椭圆是等高线：越靠近中心损失越小；椭圆越细长，山谷越窄。
+        note: "先找起点和最低点，别把等高线当成实际路径。"
+      - focus: gradient
+        title: "梯度：垂直于等高线"
+        body: |-
+          梯度 $\nabla f$ 指向函数上升最快的方向，负梯度指向下降最快的方向，而且与当前位置的等高线垂直。
+
+          注意：负梯度只是**局部**最陡下降方向；在细长山谷里，它不一定指向最低点。
+        note: "负梯度是局部最陡方向，不是全局最短路径。"
+      - focus: step
+        title: "一步：x ← x − η∇f"
+        body: |-
+          沿负梯度走一步：$\mathbf{x}_{k+1}=\mathbf{x}_k-\eta\nabla f(\mathbf{x}_k)$。图中从 $x_0$ 到 $x_1$，损失下降。
+
+          步长由学习率 $\eta$ 控制；方向相同，$\eta$ 不同，结果可能完全不同。
+        note: "更新前先确认梯度方向与量级。"
+      - focus: step-size
+        title: "学习率：小步慢，大步震"
+        body: |-
+          学习率太小，每步只挪一点，迭代慢；太大，会越过谷底来回震荡甚至发散。图上两条路径分别对应小步长和大步长。
+
+          常见做法是 warmup、学习率衰减或自适应优化器，但这些都绕不开曲率。
+        note: "loss 不降反升时，先怀疑学习率。"
+      - focus: curvature
+        title: "牛顿法：用曲率决定步长"
+        body: |-
+          Hessian $H$ 描述局部弯曲；牛顿方向 $-H^{-1}\nabla f$ 相当于用二阶信息修正步长，在谷底附近能更快对准最低点。
+
+          可 Hessian 是 $P\times P$：参数量到 $10^9$ 时存储和求解都不可行，所以大模型几乎不用完整牛顿法。
+        note: "二阶信息准，但太贵；大模型常用一阶近似。"
+      - focus: stability
+        title: "条件数与收敛"
+        body: |-
+          山谷越细长（$\lambda_{\max}/\lambda_{\min}$ 越大），梯度下降越容易在横向来回振荡，收敛越慢。图中 κ 条表示的就是这种病态程度。
+
+          实践里用归一化、预条件或更好的参数化来改善条件数；牛顿法更快，但代价随参数量平方增长。
+        note: "条件数大 → 收敛慢；先改善问题本身，再调优化器。"
+    check:
+      prompt: '为什么大模型训练几乎不用完整牛顿法？'
+      options:
+        - '梯度下降没有超参数，而牛顿法有'
+        - 'Hessian 是 P×P，存储和求逆的成本随参数量平方/立方增长，工程上不可行'
+        - '牛顿法只能用于凸函数'
+        - '牛顿法不需要学习率，所以不稳定'
+      answer: 1
+      explanation: '参数量为 P 时，Hessian 有 P² 个元素，解线性方程组是 O(P³) 级别；P 到 10⁹ 时完全不可行。SGD/Adam 用一阶信息配合 warmup、衰减和梯度裁剪。A 错（梯度下降有学习率）；C 错（牛顿法也可用于非凸局部近似，只是不保证全局收敛）；D 错（阻尼/线搜索影响步长，误在“不需要”）。'
+
+  - id: pca
+    order: 5
+    scene: distribution
+    concept: "9.3"
+    source: "09-概率与统计/03-PCA.md"
+    cover: pca.svg
+    title: "PCA：找方差最大的方向"
+    subtitle: "把数据云转到主成分坐标"
+    summary: "中心化 → 协方差 → 特征方向 → 投影 → 重建，高维点云也能找到主要方向。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: points
+        title: "先看数据云的形状"
+        body: |-
+          $N$ 个样本、$D$ 个特征，可以看成高维空间里的一团点。降维不是随便丢列，而是找“变化最大”的方向。
+
+          图上每个点是一个样本；二维的椭圆只是直觉，同一套方法在任意维度都成立。
+        note: "先中心化，再谈方差。"
+      - focus: center
+        title: "中心化：把均值放到原点"
+        body: |-
+          每一维减去它的均值，样本云的中心就移到原点。中心化不改变样本之间的相对位置，只改变坐标原点。
+
+          不中心化的话，均值最大的方向会主导“方差”，PCA 会误以为那才是主要变化。
+        note: "PCA 的第一步永远是减均值。"
+      - focus: covariance
+        title: "协方差矩阵描述形状"
+        body: |-
+          $\Sigma=\frac{1}{N-1}X^\top X$：对角元是各维方差，非对角元是两维之间的相关性。椭圆往哪边拉长，由 $\Sigma$ 决定。
+
+          高维时 $\Sigma$ 有 $D^2$ 个元素；$D=4096$ 时约 1600 万个，所以工程上常用 SVD 或随机化方法，不直接构造它。
+        note: "椭圆的长轴方向 = 方差大的方向。"
+      - focus: axes
+        title: "特征向量给方向，特征值给方差"
+        body: |-
+          解 $\Sigma\mathbf{v}_i=\lambda_i\mathbf{v}_i$，按 $\lambda$ 从大到小排序，就得到 PC1、PC2……它们彼此正交。
+
+          $\lambda_1/\sum_i\lambda_i$ 是 PC1 解释的方差比例；保留前 $k$ 个，就是保留前 $k$ 个特征值对应的方向。
+        note: "先看 λ 的排序，再决定取几个主成分。"
+      - focus: transform
+        title: "投影到主成分坐标"
+        body: |-
+          把中心化后的数据乘 $V_k$，得到得分 $Z=XV_k$。这相当于旋转坐标轴，让新的第一根轴对准方差最大的方向。
+
+          图上的点云转到了主成分坐标里；若只取前 $k$ 列，就完成了降维。
+        note: "新坐标之间两两不相关。"
+      - focus: result
+        title: "只留主要方向：降维与重建"
+        body: |-
+          丢掉小 $\lambda$ 的方向，用 $Z V_k^\top$ 近似原数据。保留的方差比是前 $k$ 个 $\lambda$ 之和占总和。
+
+          在模型里可用于激活可视化、embedding 压缩、KV/LoRA 子空间分析；但丢掉的方向也可能正是关键细节。
+        note: "降维是近似：同时看解释方差和下游指标。"
+    check:
+      prompt: 'D = 4096 维数据做 PCA，为什么工程上不直接构造 4096×4096 的协方差矩阵？'
+      options:
+        - '协方差矩阵不对称，不能做特征分解'
+        - 'D² 存储与 D³ 特征分解代价高，可用 SVD 或随机化方法直接求主方向'
+        - 'PCA 只能处理二维数据'
+        - '中心化后协方差一定是对角阵，不需要分解'
+      answer: 1
+      explanation: 'D² ≈ 1600 万元素（fp32 约 64 MiB），特征分解是 O(D³)；实际常用 SVD、随机化 SVD 或增量方法，避免显式构造大矩阵。协方差矩阵是对称的；PCA 不限于二维；中心化后的协方差一般仍不是对角阵，否则就不需要 PCA 了。'
+
+  - id: whitening
+    order: 6
+    scene: distribution
+    concept: "9.4"
+    source: "09-概率与统计/04-白化.md"
+    cover: whitening.svg
+    title: "白化：去相关与尺度归一"
+    subtitle: "把协方差拉成单位阵"
+    summary: "旋转到特征方向，再按 √特征值缩放；白化去掉维度之间的相关，LayerNorm 只做逐向量归一。"
+    minutes: 9
+    difficulty: 2
+    sceneConfig:
+      mode: whitening
+    sceneCopy:
+      points: ['原始特征', '通道间相关、尺度不一；协方差不是单位阵']
+      center: ['中心化', '减均值，把数据中心移到原点']
+      covariance: ['协方差 Σ', '对角线是方差，非对角元是相关性']
+      axes: ['特征方向', 'Σ v_i = λ_i v_i；特征向量彼此正交']
+      transform: ['白化', 'Σ^{-1/2}：旋转到主轴，再除以 √λ']
+      result: ['白化之后', '协方差变成单位阵：不相关、各方向方差为 1']
+    steps:
+      - focus: points
+        title: "原始特征：相关又不同尺度"
+        body: |-
+          风格迁移里从一层网络取出的特征，通道之间往往高度相关，而且各通道的数值尺度也不一样。直接拿去做线性变换，强相关或大尺度的方向会压过其它信息。
+
+          白化要解决的就是这两件事：去掉相关性，再把每个方向的方差拉平。
+        note: "先看协方差：相关性和尺度差异都在里面。"
+      - focus: center
+        title: "中心化：先减均值"
+        body: |-
+          每一维减去均值，样本云的中心落到原点。这样协方差描述的是围绕中心的变化，而不是被均值主导的偏移。
+
+          这和 PCA 的第一步相同；但白化接下来不是只选方向，而是把每个方向都缩放到同一尺度。
+        note: "中心化是白化的前置步骤，不要跳过。"
+      - focus: covariance
+        title: "协方差矩阵 Σ"
+        body: |-
+          $\Sigma=\frac{1}{N-1}X^\top X$ 是对称矩阵：对角元是各维方差，非对角元是不同维度之间的协方差。
+
+          图层特征有 256 个通道、每个通道 32×32 个位置时，$\Sigma$ 是 256×256；它记录的就是“颜色”和“笔触”这些统计量。
+        note: "Σ 非对角元不为 0，说明维度之间有相关。"
+      - focus: axes
+        title: "特征方向：去相关的坐标系"
+        body: |-
+          对 $\Sigma$ 做特征分解：特征向量给出正交方向，特征值是该方向上的方差。先旋转到这组轴上，变量在新坐标里两两不相关。
+
+          这一步和 PCA 的轴向一样；白化会继续把每个方向除以 $\sqrt{\lambda_i}$。
+        note: "特征向量负责旋转，特征值负责缩放。"
+      - focus: transform
+        title: "缩放：Σ^{-1/2}"
+        body: |-
+          白化矩阵是 $\Sigma^{-1/2}=V\Lambda^{-1/2}V^\top$。减去均值后乘上它，原来长的方向被压短、短的方向被拉长，点云变成各向同性。
+
+          图上的椭圆被拉成一个圆：每个方向的方差都变成 1，任意两维之间的协方差变成 0。
+        note: "白化 = 旋转 + 按 √λ 缩放，不只是归一化。"
+      - focus: result
+        title: "白化之后：各向同性"
+        body: |-
+          白化后的协方差是单位阵 $I$。它去掉的是**维度之间**的相关和尺度；代价是要估计并分解 $D\times D$ 的协方差，复杂度随 $D^3$ 增长。
+
+          LayerNorm 只在单个 token 的向量内减去标量均值、除以标量方差，不做跨维旋转，也不改变维度之间的相关性；二者不要混为一谈。
+        note: "白化去相关；LayerNorm 只做逐 token 均值/方差。"
+    check:
+      prompt: '白化与 LayerNorm 的关键区别是什么？'
+      options:
+        - '白化只减均值，LayerNorm 也除方差'
+        - '白化用整个数据集的跨维协方差 Σ 去相关；LayerNorm 只在单个 token 的 D 维向量内做标量均值/方差'
+        - 'LayerNorm 会改变不同维度之间的相关系数'
+        - '白化不需要矩阵分解'
+      answer: 1
+      explanation: '白化用 Σ^{-1/2} 做旋转和缩放，去掉的是维度之间的相关性；LayerNorm 对每个 token 独立算一个标量均值和方差，不改变跨维相关结构。A 错（两者都做方差归一）；C 错；D 错（白化需要估计/分解 Σ 或等价求解）。'
+
+  - id: kv-cache
+    order: 9
+    scene: memory
+    concept: "11.7"
+    source: "11-大模型专题/07-KVCache.md"
+    cover: kv-cache.svg
+    title: "KV Cache：把历史存下来"
+    subtitle: "prefill 写入、decode 追加、显存先爆"
+    summary: "生成每一步都要读取历史 K/V；缓存省掉重算，但显存随层数、头数、序列长度线性增长。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: tokens
+        title: "历史 token 的 K/V 会被反复用到"
+        body: |-
+          生成第 $t$ 个 token 时，它的 query 要和前面所有 token 的 key 打分，再取它们的 value。没有缓存，每一步都要把整段历史的 K/V 重新算一遍。
+
+          图上的每个 token 在每层都要产生一对 K、V；一个 token 每层的 K/V 一共 $2d$ 个元素。
+        note: "先算每 token 每层要存 2d 个元素。"
+      - focus: prefill
+        title: "prefill：一次算完输入"
+        body: |-
+          输入提示词有 $T$ 个 token，模型可以并行处理，一次前向就得到全部 K/V，并把它们写入缓存。
+
+          prefill 结束后，KV Cache 已经占住一大块显存；后面每生成一个新 token，只需要追加它自己的 K/V。
+        note: "prefill 并行算输入，同时把 KV 写进缓存。"
+      - focus: cache
+        title: "KV Cache 的形状"
+        body: |-
+          每层、每个 KV 头、每个 token 存一份 K 和一个 V。总大小约为 $B\cdot H_{kv}\cdot T\cdot d_k\cdot L\cdot 2\cdot\text{bytes}$（加上 batch 维度）。
+
+          以 8B、32 层、32 头、$d_k=128$、fp16 为例：每 token 每层 $2\times32\times128\times2\text{B}=16\text{KiB}$，32 层就是每 token 512KiB。
+        note: "缓存大小 ∝ 层数 × KV 头数 × T × d_k × 字节数。"
+      - focus: decode
+        title: "decode：每步追加一列"
+        body: |-
+          生成新 token 时，模型只为它算一份新的 K/V 并追加到缓存；它的 query 读取全部历史 K/V 完成 attention。
+
+          所以 decode 省掉的是重复投影和重复搬运，不是把 $T^2$ 的 attention 分数计算变没了；它往往是显存带宽受限。
+        note: "缓存省重算，不是省掉 attention 的计算量。"
+      - focus: budget
+        title: "显存预算：缓存可能先爆"
+        body: |-
+          一张卡的显存要同时放权重、KV Cache、激活和运行时开销。24 个会话各 6000 token，按上面的 8B 例子每个会话约 3GiB，加起来 70GiB，就会超过 59GiB 的预算。
+
+          长上下文、多轮对话、高并发时，KV Cache 往往比权重更早成为瓶颈。
+        note: "先算 KV 账单，再决定并发和上下文长度。"
+      - focus: tradeoff
+        title: "怎么办：共享、压缩、限制"
+        body: |-
+          GQA/MQA 减少 KV 头数；KV 量化（int8/fp8）减少字节数；滑动窗口和驱逐限制历史长度；PagedAttention 减少碎片；prefix caching 复用相同前缀。
+
+          这些手段分别牺牲表达力、精度、远距离信息或增加实现复杂度；要按质量与 SLA 取舍。
+        note: "缓存是拿显存换重算；没有免费的午餐。"
+    check:
+      prompt: '一个 8B 模型有 32 层、32 个头、d_k=128，用 fp16。每生成 1 个 token，KV Cache 每层新增约多少字节？'
+      options:
+        - '32 × 128 × 2 B = 8 KiB（只算了 K）'
+        - '2 × 32 × 128 × 2 B = 16 KiB；整模型 32 层约 512 KiB/token'
+        - '32 × 128 × 32 × 2 B = 256 KiB'
+        - '只需要缓存 Q，K 和 V 每步重算即可'
+      answer: 1
+      explanation: '每层、每个头要存 K 和 V 各 d_k=128 个 fp16，一共 2×128×2B=512B；32 个头 =16KiB。再乘 32 层 = 512KiB/token。A 漏了 V 和头数；C 多乘了一次头数；D 错：生成时用的是当前 token 的新 Q，历史 K/V 才是被反复读取并缓存的。'
+
+  - id: inference-math
+    order: 10
+    scene: memory
+    concept: "13.1"
+    source: "13-推理服务/01-推理的数学.md"
+    cover: m11-long-context.svg
+    title: "推理的数学：吞吐、延迟与显存"
+    subtitle: "同一张卡，三种完全不同的瓶颈"
+    summary: "prefill 偏算力，decode 偏带宽；权重、KV 和激活共同决定能装多少、多快、成本多高。"
+    minutes: 9
+    difficulty: 2
+    sceneCopy:
+      tokens: ['请求', '输入 token 与上下文一起进来']
+      prefill: ['prefill', '整段 prompt 并行走一遍：通常偏算力']
+      cache: ['KV 占用', 'prefill 产出的 K/V 占住显存；decode 继续读写']
+      decode: ['decode', '每步一个 token，反复读权重与 KV：偏带宽']
+      budget: ['显存预算', '权重 + KV + 激活 + 运行时开销，决定并发上限']
+      tradeoff: ['吞吐 vs 延迟', 'batch 抬高吞吐也抬高排队延迟；P95 与成本要一起算']
+    steps:
+      - focus: tokens
+        title: "三种任务，瓶颈完全不同"
+        body: |-
+          同一张 24GB 的卡，跑 7B 聊天、1.7B 长文档、百B MoE Agent，可能是三种完全不同的瓶颈：参数规模不等于能不能跑。
+
+          直觉会说“小模型肯定没事、大模型肯定不行”，但 7B 在 32k 上下文下的 KV 可能先占满显存，百B MoE 反而可能靠少量激活参数跑起来。
+        note: "先列出权重、上下文、并发与 KV，再判断能不能装下。"
+      - focus: prefill
+        title: "prefill：并行、偏算力"
+        body: |-
+          输入提示词有 $T$ 个 token，模型把它们一起送进前向，并行计算每个位置的 K/V。这一步的耗时主要由计算量决定。
+
+          prefill 结束之后，KV Cache 已经在显存里；它会成为 decode 阶段每步都要读写的常驻数据。
+        note: "prefill 重点看算力，结束时留下 KV 账单。"
+      - focus: cache
+        title: "KV 占用：结构决定大小"
+        body: |-
+          KV 大小大约是 $2\cdot H_{kv}\cdot d_k\cdot L\cdot T\cdot\text{bytes}$。7B/32k 可能要约 16GiB；1.7B 混合架构在 32k 下可能只有约 0.38GiB。
+
+          差别不只是参数量，而是层数、KV 头数、滑动窗口/SSM/全局层的组合。长上下文时，KV 往往比权重更早成为限制。
+        note: "同是 32k，KV 可以差几十倍；先看模型结构。"
+      - focus: decode
+        title: "decode：每步一个 token，偏带宽"
+        body: |-
+          decode 每生成一个 token，都要把权重和 KV 从显存读一遍，但只做少量计算；所以线性层的算术强度大约只有 1 FLOP/byte，速度更多由显存带宽决定。
+
+          batching 能让多路请求共用一次权重读取，提高吞吐；但 KV 更大、排队更长，单请求延迟也会变差。
+        note: "decode 先看显存带宽和 KV 读写，不是只看算力峰值。"
+      - focus: budget
+        title: "先算能不能装下"
+        body: |-
+          显存 = 权重 + KV Cache + 激活/运行时开销。7B fp16 权重约 15GiB；24GB 的卡还要放 KV 和运行时，可能只剩几路并发。
+
+          装不下时，可以降量化、缩上下文、换更省 KV 的架构、加内存卸载或换卡——每种都在质量、延迟或成本上付代价。
+        note: "并发上限 ≈ 可用显存 / 每路权重与 KV 占用。"
+      - focus: tradeoff
+        title: "吞吐、延迟与成本三角"
+        body: |-
+          提高 batch 能摊薄权重读取、提高 token/s，但请求会排队，P95 首 token 延迟上升；上下文变长、模型变大，每百万 token 成本也跟着上升。
+
+          选型不能只比峰值 token/s，而要在给定 SLA 下同时看 P95 延迟、质量与每百万 token 成本。
+        note: "峰值吞吐不是体验；P95 和成本要一起进表。"
+    check:
+      prompt: '同一个 32k 上下文，7B 的 KV 约 16GiB，而 1.7B 混合架构只有约 0.38GiB。最合理的解释是？'
+      options:
+        - '小模型精度低，KV 会被自动压缩'
+        - 'KV 大小取决于层数、KV 头数、上下文和注意力结构（全局/SWA/SSM），参数量不是唯一因素'
+        - '7B 用了 fp32，1.7B 用了 int4'
+        - '1.7B 没有 KV Cache，所以占用为 0'
+      answer: 1
+      explanation: 'KV 大小 ≈ 2 × H_kv × d_k × L × T × bytes；混合架构可以用滑动窗口或状态空间把很多层的 KV 限制为固定窗口/状态，所以同样的上下文也小得多。题中没有量化格式差异的依据；小模型也有 KV Cache（只是结构不同）；精度低不会自动压缩 KV。'
+
+  - id: deployment-choice
+    order: 11
+    scene: decision
+    concept: "13.5"
+    source: "13-推理服务/05-选型与部署.md"
+    cover: m11-arch-tradeoff.svg
+    title: "选型与部署：把账单算清"
+    subtitle: "在预算、负载和 SLA 下选组合"
+    summary: "把候选模型、量化、上下文、并发、硬件和成本放进同一张表，用 P95 延迟与每百万 token 成本做决定。"
+    minutes: 9
+    difficulty: 2
+    sceneCopy:
+      table: ['容量表', '模型 × 量化 × 上下文 × 并发 × 硬件 × 成本']
+      metric: ['指标', 'P95 延迟、吞吐、每百万 token 成本都要进表']
+      noise: ['真实流量', 'benchmark 不是你的流量；留余量并小流量试点']
+      version: ['版本', '模型/量化格式/引擎版本都会改变结果']
+      harness: ['部署条件', '硬件、调度、batch 上限、监控与运维']
+      decision: ['选型', '在预算和 SLA 内选可维护的组合，再扩量']
+    steps:
+      - focus: table
+        title: "先把候选放进同一张表"
+        body: |-
+          一家 20 人的公司要私有化部署 coding agent：一次性 3 万元或每月 3 千元预算，现有 1 张 24GB 卡，10 个工程师、白天并发 3–5 个请求，代码不能出内网，P95 首 token 要小于 5 秒。
+
+          候选有 27B、1.7B 和百B MoE。先把模型、量化、上下文、并发、硬件、成本列成表，空格里填数字，不填“信仰”。
+        note: "先写硬约束：合规、预算、并发与 P95。"
+      - focus: metric
+        title: "指标：延迟、吞吐与成本"
+        body: |-
+          吞吐（token/s）只说明容量；还要看首 token 延迟（TTFT）、每 token 延迟（TPOT）和 P95。每百万 token 成本则要把硬件折旧/租金、利用率和电费摊进去。
+
+          同样的卡，上下文从 8k 拉到 32k，能驻留的序列数可能降到四分之一，成本随之上升。
+        note: "吞吐是容量，P95 是体验，成本是可持续性。"
+      - focus: noise
+        title: "benchmark 不是你的流量"
+        body: |-
+          厂商或社区 benchmark 用的是合成输入；你的真实请求有更长的系统提示、工具调用、检索内容和不同的长度分布。峰值 token/s 不等于你的实际吞吐。
+
+          先留出余量，再拿真实流量小规模试点，观察排队、超时和失败率。
+        note: "先试点再决定；不要用峰值吞吐做采购决策。"
+      - focus: version
+        title: "版本：量化、引擎和模型都会变"
+        body: |-
+          同一个模型名，不同量化格式（Q4_K_M、FP8、NVFP4 等）和不同推理引擎，会改变显存、速度和输出质量；引擎版本还会影响调度与批处理行为。
+
+          选型表里把版本和量化写清楚；换版本要重新跑验收，不能拿旧分数直接比较。
+        note: "记录模型、量化和引擎版本，缺一项就不可复现。"
+      - focus: harness
+        title: "部署条件：不只是买卡"
+        body: |-
+          单机 24GB、租 80GB、还是多卡张量并行？百B MoE 可能要把专家放内存/SSD，K8s 和多副本又会带来运维成本。
+
+          预算不只是一次性硬件；还要算电、运维、监控、升级和故障切换。
+        note: "运维复杂度也是成本，尤其是小团队。"
+      - focus: decision
+        title: "先试点，再决定采购"
+        body: |-
+          用公开榜或厂商数据初筛到 2–3 个组合，然后在真实流量上试点 1–2 周，测 P95、质量、成本和稳定性，再决定买卡还是租卡。
+
+          结论不是“哪个模型最强”，而是“在当前预算、负载与 SLA 下，哪个组合最合适”。
+        note: "没有绝对最强，只有适合当前负载的组合。"
+    check:
+      prompt: '下面哪种选型方式最符合本课的原则？'
+      options:
+        - '直接买公开榜第一的模型和最大规模硬件'
+        - '先列预算、上下文、并发、P95 与数据约束，把候选组合放进容量表，小流量试点后按 P95、成本与质量决策'
+        - '只看 benchmark 最高分，不管上下文和并发'
+        - '只要量化到 4-bit，任何模型都能在 24GB 卡上服务'
+      answer: 1
+      explanation: '选型是带约束的决策：预算、合规、上下文、并发、P95、质量都要进同一张表；公开榜只做初筛，最终要用自己的流量试点。A 忽略约束；C 忽略上下文/并发与 harness；D 偷换概念：量化能省显存，但模型规模、KV、上下文和精度仍可能不满足。'
+
+  - id: eval-math
+    order: 12
+    scene: decision
+    concept: "14.1"
+    source: "14-模型评测/01-评测的数学.md"
+    cover: m14-passk.svg
+    title: "评测的数学：分数不是全部"
+    subtitle: "样本、误差、可比性与结论"
+    summary: "读分数前先看 n、指标定义与误差范围；不是同题、同版本、同 harness，就不能直接比。"
+    minutes: 8
+    difficulty: 1
+    sceneCopy:
+      table: ['发布表', '模型 × 基准；先看题集、样本量与口径']
+      metric: ['指标', '准确率、pass@k、胜率：分母不同，含义就不同']
+      noise: ['采样误差', 'n 题的二项误差：分数带 ±，区间重叠别分胜负']
+      version: ['版本', '题集、模型、日期版本不同，不是同一把尺子']
+      harness: ['harness', '工具、采样次数、judge、超时都会改变分数']
+      decision: ['结论', '先问“能这样比吗”，再谈谁更强']
+    steps:
+      - focus: table
+        title: "先把表看清楚：在比什么"
+        body: |-
+          两个都叫 Terminal-Bench 2.1 的分数，可能用了不同的 harness；SWE-bench Pro 和 SWE-bench Verified 则根本不是同一套题。
+
+          读表第一步是记下模型、题集版本、样本量、harness 和日期，而不是先看谁的数字大。
+        note: "同名基准不等于同一把尺子。"
+      - focus: metric
+        title: "分数 = 分子 / 分母"
+        body: |-
+          准确率是答对题数除以总题数；pass@k、胜率、多选宏平均，各自的分母和算法都不同。一个总分还会把不同能力的权重藏起来。
+
+          先问分母是什么、错题和空答案怎么计分；再解释这个百分比。
+        note: "先找 n 和分母，再看百分数。"
+      - focus: noise
+        title: "采样误差：分数不是精密刻度"
+        body: |-
+          $n=100$、$p=0.6$ 时，标准误约为 $\sqrt{p(1-p)/n}\approx0.049$，95% 置信区间约 ±0.10。两个模型差 3 分，可能只是采样波动。
+
+          所以像样的报告会给出样本量和置信区间；对方没给时，要默认分数有不可忽略的误差。
+        note: "区间重叠时，别急着说“更强”。"
+      - focus: version
+        title: "版本：题集和模型都会更新"
+        body: |-
+          Terminal-Bench 2.1 与 4.0 是不同版本的题目集；模型也会更新 checkpoint。版本变了，分数就不是同一把尺子。
+
+          引用排行榜分数时，要带上前提：哪个版本、什么时候、用什么模型权重。
+        note: "引用分数时带版本号与日期。"
+      - focus: harness
+        title: "harness 比题目更影响分数"
+        body: |-
+          是否允许使用工具、最多几轮、采样温度、超时设置、由什么模型当 judge，都会显著改变结果；同一模型换 harness，分数可能差很多。
+
+          所以看到“某基准 73 分”，必须继续看脚注里的 harness 和评估协议。
+        note: "看脚注里的 harness、采样与 judge。"
+      - focus: decision
+        title: "结论的强度"
+        body: |-
+          “模型 A 在某基准高 2 分”只能说明在这套题、这个 harness 下分数高；它不等于在你的任务上更强。
+
+          结论要写成“在什么条件、对什么任务、相对谁”；公开榜用来初筛，自己的验收集用来决定。
+        note: "把结论写成“在什么条件下，对什么任务”。"
+    check:
+      prompt: '基准 X 上模型 A 为 72±3，模型 B 为 70±3（n 相同、同版本同 harness）。最合理的结论是？'
+      options:
+        - 'A 肯定比 B 强，因为 72 > 70'
+        - '两个置信区间重叠，差异可能来自采样误差，不能仅凭这组数判定 A 更强'
+        - 'B 肯定比 A 强'
+        - '只要模型参数更多，A 就一定会更强'
+      answer: 1
+      explanation: '72±3 与 70±3 的重叠区间说明这 2 分差异可能在采样误差范围内。同版本、同 harness 只保证“可比”，不会消除随机性；要点是增加样本/重复实验，或在自己的验收集上确认。A、C 结论过强；D 与数据无关，也不成立。'
+
+  - id: read-the-table
+    order: 13
+    scene: decision
+    concept: "14.7"
+    source: "14-模型评测/07-读表与选型.md"
+    cover: m14-benchmark-timeline.svg
+    title: "读表与选型：把榜单变成决策"
+    subtitle: "公开榜初筛，自建集定案"
+    summary: "先对齐模型定位、题集版本、harness、样本与指标，再用自己的验收集和预算做决定。"
+    minutes: 9
+    difficulty: 2
+    sceneCopy:
+      table: ['发布表', '先看模型定位、规模与上下文，再比分数']
+      metric: ['基准', '同名基准、不同题集/harness 的分数不能直接横比']
+      noise: ['波动', '样本误差与多次 trial；先看区间与 n']
+      version: ['版本', '题集版本、模型版本、日期要一起对齐']
+      harness: ['harness', '工具、采样、judge、超时都会改变分数']
+      decision: ['决策', '公开榜初筛 → 自建集复测 → 上线监控']
+    steps:
+      - focus: table
+        title: "先问：是在比同一类东西吗"
+        body: |-
+          1.7B 的轻量模型、27B 的通用模型、百B 的 MoE，定位和规模并不一样；把它们放在一行里只比一个分数，很容易选出不适合你负载的模型。
+
+          读表第一步是分类：规模、定位（聊天/代码/Agent/多模态）、上下文长度、许可证与部署要求。
+        note: "先看模型定位与规模，再比分数。"
+      - focus: metric
+        title: "指标的选择比排名重要"
+        body: |-
+          Terminal-Bench 4.0 的 42.3 和 Terminal-Bench 2.1 的 73.0 不能直接比；不同题集、不同 harness 的数字也不能横比。
+
+          更合理的做法是选 2–3 个和你场景接近的基准，筛到 3 个候选，再看它们在相同条件下的表现。
+        note: "不同基准的分数不能直接横比。"
+      - focus: noise
+        title: "误差与波动"
+        body: |-
+          公开榜的每个分数也有采样误差；模型多次 trial、不同题子集也会波动。分差如果小于误差，不能拿来做采购决定。
+
+          看有没有报告样本量、置信区间和失败处理方式。
+        note: "先看样本量与区间，再做排序。"
+      - focus: version
+        title: "版本与 harness 要对齐"
+        body: |-
+          同名基准可能用了不同版本；同名模型可能换了 checkpoint；社区表格里还有不同 harness（OpenCode、Claude Code、Codex CLI 等）和不同采样设置。
+
+          自己整理表时，把版本、harness、日期写进列名，而不是只写“分数”。
+        note: "不对齐就不是同一把尺子。"
+      - focus: harness
+        title: "自建验收集：最后一步"
+        body: |-
+          从真实流量、历史工单和失败案例里挑 50–200 个任务，固定 harness 与预算，覆盖高频与长尾。公开榜测平均能力，自建集测你的分布。
+
+          当公开榜与自建集排序不一致时，信自建集——当然前提是样本足够、评测可复现。
+        note: "公开榜用来初筛，自建集用来决策。"
+      - focus: decision
+        title: "上线之后继续监控"
+        body: |-
+          上线后跟踪成功率、成本、接管率/回滚阈值；模型、提示词、工具或 harness 一变更就重新回归。
+
+          评测的终点不是榜单名次，而是可解释、可回滚的决策与持续监控。
+        note: "先试点，再采购/上线；用数据回看。"
+    check:
+      prompt: '公开榜上模型 A 领先模型 B 5 分，但两者用了不同 harness 和不同题集版本。你应该怎么做？'
+      options:
+        - '直接选 A，因为分高'
+        - '先对齐题集版本与 harness；无法对齐就先用接近你场景的统一 harness/自建集复测，再决定'
+        - '选 B，因为分数低更稳'
+        - '把两个分数平均后选'
+      answer: 1
+      explanation: '不同 harness、不同题集版本意味着两个分数不可直接比较——同名基准也可能因为 harness 不同而差很多。先对齐条件，或在统一 harness/自建集上复测。A、C、D 都把不可比的数字当成了结论。'
+
+  - id: float-precision
+    order: 7
+    scene: precision
+    concept: "10.1"
+    source: "10-数值线性代数/01-浮点数与误差.md"
+    cover: float-spacing.svg
+    title: "浮点数：舍入与误差"
+    subtitle: "有限的位数，决定能信几位"
+    summary: "从符号/指数/尾数、可表示数间距、舍入到相消与混合精度，理解浮点误差从哪里来。"
+    minutes: 9
+    difficulty: 2
+    steps:
+      - focus: format
+        title: "一个数只有 32 位"
+        body: |-
+          fp32 把一个数拆成符号 1 位、指数 8 位、尾数 23 位：$(-1)^s\times 1.m\times 2^{e-127}$。指数决定数量级，尾数决定有效数字。
+
+          fp16 只有 5 位指数、10 位尾数；bf16 有 8 位指数、7 位尾数。位数怎么分，决定了范围和精度怎么取舍。
+        note: "先看尾数有几位：它决定能保留多少有效数字。"
+      - focus: spacing
+        title: "相邻可表示数不是等距的"
+        body: |-
+          浮点数的间距随指数变化：数值越大，相邻两个可表示数之间隔得越远。fp32 在 1.0 附近的间距约 $1.19\times10^{-7}$，但到 $10^9$ 附近，间距约为 64。
+
+          所以同一个绝对误差，在不同量级上造成的相对影响完全不同；靠近 0 又受最小正规数限制。
+        note: "离 0 越远，间距越大；别拿固定绝对误差判断所有数。"
+      - focus: round
+        title: "落在两个数之间：舍入"
+        body: |-
+          计算结果是实数，但存储只能放进有限个格点。落在两个可表示数之间时，硬件按最近的格点舍入（恰好居中时通常按偶数）。
+
+          图上的 1.60 不在格点上，只能落到最近的 1.5；这次舍入引入的误差就是浮点误差的一部分。
+        note: "有一次计算就有一次舍入；误差会沿运算继续传播。"
+      - focus: error
+        title: "绝对误差有上界，相对误差看大小"
+        body: |-
+          舍入的绝对误差不超过半个 ulp；相对误差还要除以 $|x|$。fp32 的相对精度约 $10^{-7}$，fp16 约 $10^{-3}$，bf16 约 $8\times10^{-3}$。
+
+          而且相对误差在数值接近 0 时会变大；比较浮点数时，通常用相对/组合容差，而不是固定绝对阈值。
+        note: "容差要跟数量级一起设计。"
+      - focus: cancel
+        title: "相消：相近大数相减"
+        body: |-
+          $1.0000001-1.0000000$ 这类运算中，前面大部分有效位完全相同，相减后互相抵消，只剩很少的有效数字。
+
+          结果本身的相对误差会突然变大。对策是避免直接相减相近数，改用数值稳定的公式，或提高精度。
+        note: "相减前先问：相消之后还剩几位有效数字？"
+      - focus: training
+        title: "混合精度：前向量化，主权重留 fp32"
+        body: |-
+          训练时常把前向/反向放在 fp16 或 bf16 上以省显存、提带宽，但主权重、优化器状态和累加仍用 fp32；fp16 还需要 loss scaling 防止梯度下溢。
+
+          bf16 与 fp32 指数范围相同，不容易溢出但有效位更少；fp16 精度更高但动态范围窄。省的是显存和带宽，不是让误差问题消失。
+        note: "混合精度要选对格式并监控数值稳定性。"
+    check:
+      prompt: '为什么在 fp32 里给 1e9 加 1，结果常常还是 1e9？'
+      options:
+        - '因为 1e9 超过了 fp32 能表示的最大值'
+        - '1e9 附近相邻可表示数的间隔约为 64，1 小于半个间隔，被舍入掉'
+        - '因为 fp32 只能表示 2 的幂'
+        - '因为加法在 fp32 中会自动提升成 fp64'
+      answer: 1
+      explanation: '1e9 介于 2^29 与 2^30 之间，fp32 的 ulp 为 2^(29-23)=64；加 1 远小于半个 ulp（32），结果舍入回 1e9。fp32 最大值约 3.4e38，远没溢出；它也能表示非 2 的幂；fp32 运算不会自动提升成 fp64。'

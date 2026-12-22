@@ -363,3 +363,163 @@
 @media (prefers-reduced-motion: reduce) {
   .scene *, .scene *::before, .lesson-card { transition: none !important; animation: none !important; }
 }
+
+/* 优化 / 迭代场景 */
+.scene--optimization .opt-contour { fill: none; stroke: var(--line-strong); stroke-width: 1.4; }
+.scene--optimization .opt-contour--min { stroke: var(--accent); stroke-width: 1.8; }
+.scene--optimization .opt-valley { stroke: var(--signal); stroke-width: 1.3; stroke-dasharray: 6 6; opacity: .45; }
+.scene--optimization .opt-min { fill: var(--signal); }
+.scene--optimization .opt-point { fill: var(--signal); stroke: var(--bg-elev); stroke-width: 2; }
+.scene--optimization .opt-point--u { fill: var(--accent); }
+.scene--optimization .opt-gradient-arrow { stroke: var(--signal); stroke-width: 3; }
+.scene--optimization .opt-tangent { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.scene--optimization .opt-step-arrow { stroke: var(--accent); stroke-width: 3; }
+.scene--optimization .opt-path-small,
+.scene--optimization .opt-path-large { fill: none; stroke-width: 2.4; stroke-dasharray: 5 5; }
+.scene--optimization .opt-path-small { stroke: var(--accent); }
+.scene--optimization .opt-path-large { stroke: var(--signal); }
+.scene--optimization .opt-hessian { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 2; }
+.scene--optimization .opt-axis { stroke: var(--accent); stroke-width: 2; }
+.scene--optimization .opt-newton { stroke: var(--accent); stroke-width: 3; }
+.scene--optimization .opt-panel { fill: var(--bg-elev); stroke: var(--line); }
+.scene--optimization .opt-panel-title { fill: var(--ink); font-family: var(--font-mono); font-weight: 700; }
+.scene--optimization .opt-bar-track { fill: var(--bg-soft); }
+.scene--optimization .opt-bar-fill { fill: var(--signal); }
+.scene--optimization .opt-hot { fill: var(--signal); }
+.scene--optimization .opt-good { fill: var(--accent-ink, var(--accent)); }
+.scene--optimization .opt-gradient,
+.scene--optimization .opt-step,
+.scene--optimization .opt-step-size,
+.scene--optimization .opt-curvature,
+.scene--optimization .opt-stability { opacity: 0; transition: opacity .32s ease; }
+.scene--optimization.is-gradient .opt-gradient,
+.scene--optimization.is-step .opt-step,
+.scene--optimization.is-step .opt-gradient,
+.scene--optimization.is-step-size .opt-step-size,
+.scene--optimization.is-step-size .opt-step,
+.scene--optimization.is-curvature .opt-curvature,
+.scene--optimization.is-stability .opt-stability,
+.scene--optimization.is-stability .opt-curvature { opacity: 1; }
+
+/* 分布 / 数据场景 */
+.scene--distribution .dist-point { fill: var(--ink-soft); opacity: .82; }
+.scene--distribution .dist-mean { fill: var(--signal); stroke: var(--bg-elev); stroke-width: 2; }
+.scene--distribution .dist-ellipse { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 2; }
+.scene--distribution .dist-axis1 { stroke: var(--accent); stroke-width: 2.6; }
+.scene--distribution .dist-axis2 { stroke: var(--signal); stroke-width: 2.2; }
+.scene--distribution .dist-rotated-axis { stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.scene--distribution .dist-result-line { stroke: var(--signal); stroke-width: 3; }
+.scene--distribution .dist-whiten-circle { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.scene--distribution .dist-point--rot { fill: var(--accent); opacity: .9; }
+.scene--distribution .dist-point--proj { fill: var(--signal); opacity: .95; }
+.scene--distribution .dist-center { opacity: 0; transition: opacity .32s ease; }
+.scene--distribution .dist-spoke { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.scene--distribution .dist-center-ring { fill: color-mix(in srgb, var(--signal) 10%, transparent); stroke: var(--signal); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.scene--distribution .dist-covariance,
+.scene--distribution .dist-axes,
+.scene--distribution .dist-transform,
+.scene--distribution .dist-result { opacity: 0; transition: opacity .32s ease; }
+.scene--distribution.is-center .dist-center { opacity: 1; }
+.scene--distribution.is-center .dist-covariance,
+.scene--distribution.is-covariance .dist-covariance,
+.scene--distribution.is-axes .dist-covariance,
+.scene--distribution.is-axes .dist-axes,
+.scene--distribution.is-transform .dist-transform,
+.scene--distribution.is-result .dist-result { opacity: 1; }
+.scene--distribution.is-center .dist-covariance { opacity: .35; }
+.scene--distribution .dist-result--whiten { display: none; }
+.scene--distribution.dist-mode-whitening .dist-result--whiten { display: inline; }
+.scene--distribution.dist-mode-whitening .dist-result--pca { display: none; }
+
+/* 显存 / 预算场景 */
+.scene--memory .mem-token { fill: var(--bg-elev); stroke: var(--line-strong); stroke-width: 1.2; }
+.scene--memory .mem-token-text { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink); font-weight: 700; }
+.scene--memory .mem-box { fill: var(--bg-elev); stroke: var(--line-strong); stroke-width: 1.2; }
+.scene--memory .mem-box--hot { stroke: var(--signal); fill: color-mix(in srgb, var(--signal-soft) 45%, var(--bg-elev)); }
+.scene--memory .mem-box-title { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink); font-weight: 700; }
+.scene--memory .mem-link { stroke: var(--line-strong); stroke-width: 1.6; }
+.scene--memory .mem-cache-panel { fill: var(--bg-elev); stroke: var(--line-strong); }
+.scene--memory .mem-cache-title { font-family: var(--font-mono); font-size: 11.5px; fill: var(--signal-strong, var(--signal)); font-weight: 700; }
+.scene--memory .mem-k { fill: var(--accent-soft); stroke: var(--accent); }
+.scene--memory .mem-v { fill: var(--signal-soft); stroke: var(--signal); }
+.scene--memory .mem-kv-label { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-soft); }
+.scene--memory .mem-new { fill: none; stroke: var(--signal); stroke-width: 2; stroke-dasharray: 4 3; }
+.scene--memory .mem-budget-panel { fill: var(--bg-elev); stroke: var(--line); }
+.scene--memory .mem-budget-title { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); font-weight: 700; }
+.scene--memory .mem-bar-track { fill: var(--bg-soft); }
+.scene--memory .mem-bar-fill { fill: var(--signal); }
+.scene--memory .mem-tokens,
+.scene--memory .mem-prefill,
+.scene--memory .mem-decode,
+.scene--memory .mem-cache,
+.scene--memory .mem-tradeoff { opacity: .34; transition: opacity .32s ease; }
+.scene--memory.is-tokens .mem-tokens,
+.scene--memory.is-prefill .mem-prefill,
+.scene--memory.is-cache .mem-cache,
+.scene--memory.is-decode .mem-decode,
+.scene--memory.is-tradeoff .mem-tradeoff { opacity: 1; }
+.scene--memory.is-budget .mem-cache,
+.scene--memory.is-tradeoff .mem-budget { opacity: 1; }
+.scene--memory.is-budget .mem-budget { opacity: 1; }
+
+/* 评测 / 决策场景 */
+.scene--decision .dec-table-bg,
+.scene--decision .dec-check-panel,
+.scene--decision .dec-chip-row,
+.scene--decision .dec-decision-box { fill: var(--bg-elev); stroke: var(--line); }
+.scene--decision .dec-rule { stroke: var(--line); }
+.scene--decision .dec-head { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-soft); font-weight: 700; }
+.scene--decision .dec-model,
+.scene--decision .dec-val { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+.scene--decision .dec-bar-track { fill: var(--bg-soft); }
+.scene--decision .dec-bar-fill { fill: var(--accent); }
+.scene--decision .dec-bar-fill--b { fill: var(--signal); }
+.scene--decision .dec-ci { stroke: var(--ink); stroke-width: 1.8; }
+.scene--decision .dec-check { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-soft); }
+.scene--decision .dec-check.is-hot { fill: var(--signal-strong, var(--signal)); font-weight: 700; }
+.scene--decision .dec-check-dot { fill: var(--bg-soft); stroke: var(--line-strong); }
+.scene--decision .dec-check-dot.is-hot { fill: var(--signal); stroke: var(--signal); }
+.scene--decision .dec-version,
+.scene--decision .dec-harness,
+.scene--decision .dec-decision { opacity: .28; transition: opacity .32s ease; }
+.scene--decision.is-noise .dec-ci { stroke-width: 3; }
+.scene--decision.is-version .dec-version,
+.scene--decision.is-harness .dec-harness,
+.scene--decision.is-decision .dec-decision { opacity: 1; }
+.scene--decision.is-decision .dec-arrow { stroke: var(--accent); stroke-width: 2.4; }
+
+/* 数值 / 浮点场景 */
+.scene--precision .prec-bits { fill: var(--bg-elev); stroke: var(--line-strong); stroke-width: 1.4; }
+.scene--precision .prec-bits--sign { fill: var(--signal-soft); stroke: var(--signal); }
+.scene--precision .prec-bits--exp { fill: var(--accent-soft); stroke: var(--accent); }
+.scene--precision .prec-bits-text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.scene--precision .prec-axis { stroke: var(--ink-soft); stroke-width: 1.6; }
+.scene--precision .prec-tick { stroke: var(--ink-soft); stroke-width: 1.6; }
+.scene--precision .prec-tick-label { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 10px; }
+.scene--precision .prec-gap { stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.scene--precision .prec-hot { fill: var(--signal); font-family: var(--font-mono); font-weight: 700; }
+.scene--precision .prec-target { stroke: var(--signal); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.scene--precision .prec-round-arrow { stroke: var(--signal); stroke-width: 2; }
+.scene--precision .prec-round-point { fill: var(--signal); }
+.scene--precision .prec-panel { fill: var(--bg-elev); stroke: var(--line); }
+.scene--precision .prec-panel-title { fill: var(--ink); font-family: var(--font-mono); font-weight: 700; }
+.scene--precision .prec-error-bar { stroke: var(--red); stroke-width: 3; }
+.scene--precision .prec-step-box { fill: var(--bg); stroke: var(--line-strong); }
+.scene--precision .prec-step-box--hot { fill: var(--accent-soft); stroke: var(--accent); }
+.scene--precision .prec-link { stroke: var(--line-strong); stroke-width: 1.6; }
+.scene--precision .prec-round,
+.scene--precision .prec-error,
+.scene--precision .prec-cancel,
+.scene--precision .prec-training { opacity: 0; transition: opacity .32s ease; }
+.scene--precision.is-round .prec-round,
+.scene--precision.is-error .prec-error,
+.scene--precision.is-cancel .prec-cancel,
+.scene--precision.is-training .prec-training { opacity: 1; }
+.scene--precision .prec-format,
+.scene--precision .prec-spacing { transition: opacity .32s ease; }
+.scene--precision.is-cancel .prec-format,
+.scene--precision.is-cancel .prec-spacing,
+.scene--precision.is-training .prec-format,
+.scene--precision.is-training .prec-spacing { opacity: .25; }
+.scene--precision.is-spacing .prec-tick { stroke: var(--signal); }
+.scene--precision.is-spacing .prec-tick-label { fill: var(--signal-strong, var(--signal)); }
